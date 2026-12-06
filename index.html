@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#96d4ff">
+  <meta name="theme-color" content="#eef4ff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SAKU FABRIKASI">
@@ -11,93 +11,203 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <title>SAKU FABRIKASI</title>
 
-  <!-- PDF.js & SweetAlert2 (di-cache otomatis oleh Service Worker v5) -->
+  <!-- Font Geometris Modern (mengikuti tipografi referensi) + PDF.js + SweetAlert2 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 
   <style>
     :root {
-      --sky-top: #91d1ff;
-      --sky-mid: #b3e1ff;
-      --sky-bot: #d4eeff;
-      --shell-bg: linear-gradient(160deg, #b8e3ff 0%, #99d4ff 100%);
-      --glass-bg: rgba(255, 255, 255, 0.36);
-      --glass-border: rgba(255, 255, 255, 0.76);
+      /* === LIGHT MODE (TEMA GAMBAR 1: ICY WHITE-BLUE NEUMORPHISM) === */
+      --bg-page: linear-gradient(155deg, #f5f8ff 0%, #eaf1ff 48%, #e2ebff 100%);
+      --surface-glass: rgba(255, 255, 255, 0.72);
+      --surface-card: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(239,245,255,0.88) 100%);
+      --surface-input: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+      --border-soft: rgba(255, 255, 255, 0.92);
+      --border-subtle: rgba(148, 173, 224, 0.28);
 
-      --clay-white: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%);
-      --clay-white-shadow:
-        0 10px 22px rgba(42, 102, 194, 0.16),
-        inset 0 -4px 8px rgba(147, 197, 253, 0.36),
-        inset 0 3px 5px rgba(255, 255, 255, 0.96);
+      --shadow-card:
+        0 14px 30px rgba(72, 108, 189, 0.12),
+        0 3px 8px rgba(72, 108, 189, 0.06),
+        inset 0 2px 4px rgba(255, 255, 255, 0.96),
+        inset 0 -3px 6px rgba(173, 198, 245, 0.25);
 
-      --clay-blue: linear-gradient(180deg, #748ffc 0%, #5267f5 100%);
-      --clay-blue-shadow:
-        0 10px 22px rgba(74, 93, 242, 0.38),
-        inset 0 -4px 8px rgba(36, 48, 168, 0.35),
-        inset 0 3px 6px rgba(190, 206, 255, 0.65);
+      --shadow-pill:
+        0 8px 18px rgba(72, 108, 189, 0.11),
+        inset 0 2px 3px rgba(255, 255, 255, 0.98),
+        inset 0 -2px 5px rgba(173, 198, 245, 0.28);
 
-      --clay-green: linear-gradient(180deg, #5ee09b 0%, #2ec474 100%);
-      --clay-coral: linear-gradient(180deg, #ff8585 0%, #f25c66 100%);
-      --clay-amber: linear-gradient(180deg, #ffd166 0%, #f59e0b 100%);
+      --shadow-input:
+        0 8px 20px rgba(79, 114, 196, 0.1),
+        inset 0 2px 4px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 4px rgba(185, 206, 247, 0.3);
 
-      --ink: #0f172a;
-      --ink-soft: #475569;
-      --ink-muted: #64748b;
+      --btn-blue: linear-gradient(95deg, #1a8bff 0%, #3a5eff 55%, #5542ff 100%);
+      --btn-blue-shadow:
+        0 14px 28px rgba(45, 93, 255, 0.36),
+        inset 0 2px 5px rgba(190, 224, 255, 0.55),
+        inset 0 -3px 7px rgba(22, 41, 155, 0.32);
+
+      --btn-coral: linear-gradient(135deg, #ff7a84 0%, #ef4456 100%);
+      --btn-green: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      --btn-amber: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+
+      --ink: #0a1026;
+      --ink-soft: #4e5d7c;
+      --ink-muted: #7888a8;
+      --accent-link: #2962ff;
+
+      --orb-1: radial-gradient(circle at 35% 35%, #d6e6ff 0%, #9abfff 55%, #5b8cff 100%);
+      --orb-ring: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(75,123,255,0.65));
+
+      --swal-bg: linear-gradient(160deg, #f7faff 0%, #e4eeff 100%);
+      --swal-card: rgba(255, 255, 255, 0.78);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: linear-gradient(155deg, #0b1124 0%, #101935 50%, #131f42 100%);
+      --surface-glass: rgba(22, 33, 66, 0.74);
+      --surface-card: linear-gradient(180deg, rgba(28, 41, 80, 0.94) 0%, rgba(19, 29, 59, 0.92) 100%);
+      --surface-input: linear-gradient(180deg, #18254a 0%, #131e3d 100%);
+      --border-soft: rgba(122, 159, 245, 0.24);
+      --border-subtle: rgba(122, 159, 245, 0.18);
+
+      --shadow-card:
+        0 16px 32px rgba(2, 6, 20, 0.48),
+        inset 0 1px 2px rgba(164, 194, 255, 0.2),
+        inset 0 -3px 8px rgba(4, 9, 26, 0.5);
+
+      --shadow-pill:
+        0 8px 18px rgba(2, 6, 20, 0.42),
+        inset 0 1px 2px rgba(164, 194, 255, 0.22);
+
+      --shadow-input:
+        0 8px 20px rgba(2, 6, 20, 0.36),
+        inset 0 1px 2px rgba(164, 194, 255, 0.18);
+
+      --ink: #f1f5ff;
+      --ink-soft: #b3c2e2;
+      --ink-muted: #7f92bb;
+      --accent-link: #6699ff;
+
+      --orb-1: radial-gradient(circle at 35% 35%, #2d4c9e 0%, #1a2d66 60%, #0f1b40 100%);
+      --orb-ring: linear-gradient(135deg, rgba(120,165,255,0.45), rgba(45,93,255,0.22));
+
+      --swal-bg: linear-gradient(160deg, #172347 0%, #101935 100%);
+      --swal-card: rgba(11, 17, 36, 0.56);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(145deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
       background-attachment: fixed;
       color: var(--ink);
       min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
 
     .hidden { display: none !important; }
 
-    /* ==================== SWEETALERT2 3D CLAYMORPHISM THEME ==================== */
+    /* ==================== DEKORASI 3D ORBS LATAR (GAYA GAMBAR 1) ==================== */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .decor-ring-tl {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      top: -95px;
+      left: -95px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(143,182,255,0.35));
+      border: 6px solid rgba(99, 146, 255, 0.52);
+      box-shadow: 0 20px 50px rgba(62, 114, 255, 0.22), inset 0 8px 20px rgba(255,255,255,0.8);
+    }
+
+    .decor-orb-r {
+      position: absolute;
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      top: 19%;
+      right: -58px;
+      background: var(--orb-1);
+      opacity: 0.72;
+      box-shadow: 0 22px 42px rgba(68, 116, 232, 0.25), inset 0 6px 14px rgba(255,255,255,0.75);
+    }
+
+    .decor-ring-br {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      bottom: -95px;
+      right: -75px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(124,167,255,0.28));
+      border: 5px solid rgba(114, 156, 255, 0.45);
+      box-shadow: 0 -10px 40px rgba(62, 114, 255, 0.16);
+    }
+
+    .decor-orb-bl {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      bottom: -85px;
+      left: -65px;
+      background: var(--orb-1);
+      opacity: 0.55;
+      box-shadow: 0 12px 36px rgba(68, 116, 232, 0.2);
+    }
+
+    /* ==================== SWEETALERT2 3D THEME (MATCH GAMBAR 1) ==================== */
     .swal2-container {
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
 
     .swal2-popup.clay-swal-popup {
-      background: linear-gradient(160deg, #c4e8ff 0%, #9fd7ff 100%) !important;
-      border: 2px solid rgba(255, 255, 255, 0.85) !important;
-      border-radius: 32px !important;
+      background: var(--swal-bg) !important;
+      border: 1.5px solid var(--border-soft) !important;
+      border-radius: 30px !important;
       padding: 24px 20px 22px !important;
       color: var(--ink) !important;
       box-shadow:
-        0 26px 56px rgba(25, 74, 160, 0.34),
-        inset 0 4px 10px rgba(255, 255, 255, 0.86),
-        inset 0 -6px 14px rgba(56, 132, 224, 0.25) !important;
+        0 26px 56px rgba(20, 48, 128, 0.28),
+        inset 0 2px 6px rgba(255, 255, 255, 0.55) !important;
     }
 
     .swal2-popup.clay-swal-popup .swal2-title {
-      font-size: 1.2rem !important;
+      font-family: "Plus Jakarta Sans", sans-serif !important;
+      font-size: 1.18rem !important;
       font-weight: 800 !important;
       color: var(--ink) !important;
       padding: 4px 4px 0 !important;
     }
 
     .swal2-popup.clay-swal-popup .swal2-html-container {
-      font-size: 0.86rem !important;
+      font-size: 0.85rem !important;
       font-weight: 500 !important;
-      color: #1e293b !important;
+      color: var(--ink-soft) !important;
       margin: 10px 0 4px !important;
-      line-height: 1.48 !important;
+      line-height: 1.5 !important;
     }
 
     .swal2-popup.clay-swal-popup .swal2-icon {
       border-width: 3px !important;
-      background: linear-gradient(180deg, #ffffff 0%, #eaf4ff 100%) !important;
-      box-shadow:
-        0 10px 20px rgba(42, 102, 194, 0.22),
-        inset 0 -4px 7px rgba(147, 197, 253, 0.4),
-        inset 0 3px 5px rgba(255, 255, 255, 0.95) !important;
+      background: var(--surface-card) !important;
+      box-shadow: var(--shadow-pill) !important;
       margin: 4px auto 12px !important;
     }
 
@@ -109,68 +219,64 @@
     }
 
     .swal2-popup.clay-swal-popup .swal2-confirm.clay-swal-confirm {
-      background: var(--clay-blue) !important;
+      background: var(--btn-blue) !important;
       color: #fff !important;
       border: none !important;
       border-radius: 999px !important;
       padding: 12px 22px !important;
-      font-weight: 800 !important;
-      font-size: 0.88rem !important;
-      box-shadow: var(--clay-blue-shadow) !important;
+      font-weight: 700 !important;
+      font-size: 0.86rem !important;
+      box-shadow: var(--btn-blue-shadow) !important;
       margin: 0 !important;
       flex: 1;
+      cursor: pointer;
     }
 
     .swal2-popup.clay-swal-popup .swal2-cancel.clay-swal-cancel,
     .swal2-popup.clay-swal-popup .swal2-deny.clay-swal-deny {
-      background: var(--clay-white) !important;
+      background: var(--surface-card) !important;
       color: var(--ink) !important;
-      border: none !important;
+      border: 1px solid var(--border-soft) !important;
       border-radius: 999px !important;
       padding: 12px 18px !important;
-      font-weight: 800 !important;
-      font-size: 0.86rem !important;
-      box-shadow: var(--clay-white-shadow) !important;
+      font-weight: 700 !important;
+      font-size: 0.85rem !important;
+      box-shadow: var(--shadow-pill) !important;
       margin: 0 !important;
       flex: 1;
+      cursor: pointer;
     }
 
     .swal2-popup.clay-swal-popup .swal2-cancel.clay-swal-danger,
     .swal2-popup.clay-swal-popup .swal2-deny.clay-swal-danger,
     .swal2-popup.clay-swal-popup .swal2-confirm.clay-swal-danger {
-      background: var(--clay-coral) !important;
+      background: var(--btn-coral) !important;
       color: #fff !important;
-      box-shadow:
-        0 10px 20px rgba(242, 92, 102, 0.35),
-        inset 0 -4px 7px rgba(175, 36, 48, 0.3),
-        inset 0 3px 5px rgba(255, 205, 209, 0.55) !important;
+      border: none !important;
+      box-shadow: 0 10px 22px rgba(239, 68, 86, 0.34) !important;
     }
 
     .swal2-popup.clay-swal-toast {
-      background: linear-gradient(180deg, #ffffff 0%, #e7f3ff 100%) !important;
-      border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+      background: var(--surface-card) !important;
+      border: 1.5px solid var(--border-soft) !important;
       border-radius: 999px !important;
       padding: 10px 18px !important;
-      box-shadow:
-        0 14px 30px rgba(37, 99, 235, 0.28),
-        inset 0 -3px 6px rgba(147, 197, 253, 0.36),
-        inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
+      box-shadow: var(--shadow-card) !important;
     }
     .swal2-popup.clay-swal-toast .swal2-title {
-      font-size: 0.82rem !important;
-      font-weight: 800 !important;
+      font-size: 0.8rem !important;
+      font-weight: 700 !important;
       color: var(--ink) !important;
       margin: 0 0 0 6px !important;
     }
 
-    /* Kotak Konten di dalam SweetAlert 3D */
     .swal-glass-card {
-      background: rgba(255, 255, 255, 0.56);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      border-radius: 22px;
+      background: var(--swal-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
       padding: 13px 14px;
       text-align: left;
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.4);
     }
 
     .swal-sync-metrics {
@@ -181,16 +287,15 @@
     }
 
     .metric-pill {
-      background: var(--clay-white);
-      border-radius: 16px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
       padding: 8px 10px;
-      box-shadow:
-        0 5px 12px rgba(42, 102, 194, 0.12),
-        inset 0 -2px 4px rgba(147, 197, 253, 0.3);
       text-align: center;
+      box-shadow: var(--shadow-pill);
     }
-    .metric-label { font-size: 0.66rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; }
-    .metric-val { font-size: 0.84rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .metric-label { font-size: 0.64rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .metric-val { font-size: 0.83rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
 
     .swal-list-scroll {
       max-height: 155px;
@@ -202,559 +307,836 @@
     }
 
     .swal-list-item {
-      background: var(--clay-white);
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
       border-radius: 14px;
       padding: 8px 11px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--ink);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 4px 10px rgba(42, 102, 194, 0.1);
     }
 
     .swal-step-list {
       margin: 8px 0 0;
       padding-left: 18px;
       text-align: left;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       line-height: 1.55;
+      color: var(--ink-soft);
     }
     .swal-step-list li { margin-bottom: 5px; }
 
-    /* ==================== TOMBOL & ELEMEN 3D CLAY ==================== */
-    .clay-pill {
+    /* ==================== KOMPONEN UMUM ==================== */
+    .btn-3d {
       border: none;
       border-radius: 999px;
       font-family: inherit;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
-    .clay-pill:active { transform: scale(0.96); }
-    .clay-pill:disabled { opacity: 0.62; cursor: not-allowed; }
+    .btn-3d:active { transform: scale(0.97); }
+    .btn-3d:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .clay-pill-blue {
-      background: var(--clay-blue);
+    .btn-3d-primary {
+      background: var(--btn-blue);
       color: #fff;
-      box-shadow: var(--clay-blue-shadow);
+      box-shadow: var(--btn-blue-shadow);
     }
 
-    .clay-pill-white {
-      background: var(--clay-white);
+    .btn-3d-white {
+      background: var(--surface-card);
       color: var(--ink);
-      box-shadow: var(--clay-white-shadow);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-pill);
     }
 
-    .clay-pill-coral {
-      background: var(--clay-coral);
+    .btn-3d-coral {
+      background: var(--btn-coral);
       color: #fff;
-      box-shadow:
-        0 8px 18px rgba(242, 92, 102, 0.34),
-        inset 0 -3px 6px rgba(175, 36, 48, 0.3),
-        inset 0 3px 5px rgba(255, 205, 209, 0.55);
+      box-shadow: 0 8px 18px rgba(239, 68, 86, 0.32);
     }
 
-    .clay-pill-green {
-      background: var(--clay-green);
-      color: #fff;
-      box-shadow:
-        0 8px 18px rgba(46, 196, 116, 0.36),
-        inset 0 -3px 6px rgba(17, 128, 70, 0.3),
-        inset 0 3px 5px rgba(210, 255, 229, 0.65);
+    .btn-icon-sq {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-card);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-pill);
+      transition: transform 0.14s ease;
+      flex-shrink: 0;
     }
+    .btn-icon-sq:active { transform: scale(0.93); }
 
-    /* ==================== LOGIN VIEW ==================== */
+    /* ==================== HALAMAN LOGIN (PERSIS GAMBAR 1) ==================== */
     .login-wrap {
+      position: relative;
+      z-index: 2;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px 26px;
+    }
+
+    .login-theme-float {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 10;
+    }
+
+    .login-inner {
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .login-logo-squircle {
+      width: 108px;
+      height: 108px;
+      margin: 0 auto 22px;
+      border-radius: 30px;
+      background: var(--surface-card);
+      border: 2px solid var(--border-soft);
+      box-shadow:
+        0 20px 44px rgba(59, 98, 204, 0.2),
+        inset 0 3px 8px rgba(255, 255, 255, 0.96),
+        inset 0 -5px 10px rgba(173, 198, 245, 0.34);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
     }
 
-    .login-shell {
+    .login-heading {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .login-subtitle {
+      margin: 8px 0 26px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .input-field-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .input-left-ico {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-soft);
+      display: flex;
+      pointer-events: none;
+    }
+
+    .input-right-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icy-input {
       width: 100%;
-      max-width: 400px;
-      background: var(--shell-bg);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 36px;
-      padding: 28px 22px;
-      box-shadow:
-        0 26px 55px rgba(29, 78, 168, 0.24),
-        inset 0 4px 10px rgba(255, 255, 255, 0.78),
-        inset 0 -6px 14px rgba(56, 132, 224, 0.22);
+      padding: 15px 46px 15px 50px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-input);
+      box-shadow: var(--shadow-input);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .icy-input::placeholder { color: var(--ink-muted); font-weight: 500; }
+    .icy-input:focus {
+      border-color: rgba(41, 98, 255, 0.55);
+      box-shadow: 0 0 0 4px rgba(41, 98, 255, 0.14), var(--shadow-input);
     }
 
-    .login-head {
+    .icy-input-plain {
+      padding: 13px 16px;
+    }
+
+    .login-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 4px 22px;
+      font-size: 0.82rem;
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember-label input {
+      width: 19px;
+      height: 19px;
+      accent-color: #2d5dff;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .link-action {
+      border: none;
+      background: transparent;
+      color: var(--accent-link);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .btn-login-hero {
+      width: 100%;
+      height: 56px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-arrow-circle {
+      position: absolute;
+      right: 9px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 26px 0 14px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+    .login-divider::before,
+    .login-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .login-badges-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .mini-feat-sq {
+      width: 56px;
+      height: 54px;
+      border-radius: 17px;
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-pill);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      letter-spacing: 0.04em;
+    }
+
+    .login-footer-track {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* ==================== HALAMAN UTAMA (GRID KOTAK 3D + DASHBOARD) ==================== */
+    .app-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 15px 38px;
+    }
+
+    /* Top Bar */
+    .app-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    .login-title {
-      margin: 0;
-      font-size: 1.32rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
     }
 
-    .login-badge {
-      padding: 7px 13px;
-      font-size: 0.74rem;
-      white-space: nowrap;
-    }
-
-    .login-tray {
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 28px;
-      padding: 22px 18px 18px;
-      position: relative;
-      box-shadow:
-        0 14px 30px rgba(37, 99, 235, 0.12),
-        inset 0 2px 6px rgba(255, 255, 255, 0.75);
-    }
-
-    .tray-notch {
-      width: 34px;
-      height: 16px;
-      border-radius: 10px;
-      background: var(--clay-white);
-      box-shadow:
-        0 4px 10px rgba(56, 112, 214, 0.22),
-        inset 0 -2px 4px rgba(147, 197, 253, 0.45);
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
+    .mini-logo-sq {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-pill);
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    .tray-notch::after {
-      content: "";
-      width: 14px;
-      height: 7px;
-      border-radius: 4px;
-      background: var(--clay-blue);
-    }
-
-    .field-group { margin-bottom: 14px; }
-    .field-group label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--ink-soft);
-      margin: 0 0 6px 8px;
-    }
-
-    .clay-input {
-      width: 100%;
-      padding: 13px 18px;
-      border: none;
-      border-radius: 999px;
-      font-size: 0.94rem;
-      font-family: inherit;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--clay-white);
-      box-shadow: var(--clay-white-shadow);
-      outline: none;
-    }
-    .clay-input::placeholder { color: #94a3b8; font-weight: 500; }
-    .clay-input:focus {
-      box-shadow: 0 0 0 3px rgba(82, 103, 245, 0.28), var(--clay-white-shadow);
-    }
-
-    .login-note {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--ink-soft);
-      line-height: 1.45;
-      padding: 0 6px;
-    }
-
-    /* ==================== MAIN APP SHELL ==================== */
-    .app-outer {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 12px 11px 32px;
-    }
-
-    .app-shell {
-      background: var(--shell-bg);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 34px;
-      padding: 18px 15px 20px;
-      box-shadow:
-        0 24px 52px rgba(29, 78, 168, 0.22),
-        inset 0 4px 10px rgba(255, 255, 255, 0.75),
-        inset 0 -6px 14px rgba(56, 132, 224, 0.2);
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 0 3px;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 1.24rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-
-    .user-sub {
-      margin-top: 4px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--ink-soft);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .role-chip {
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(82, 103, 245, 0.16);
-      color: #3747c9;
-      text-transform: uppercase;
-    }
-
-    .top-right-btns {
-      display: flex;
-      align-items: center;
-      gap: 7px;
       flex-shrink: 0;
     }
 
-    .top-action-btn {
-      padding: 8px 13px;
-      font-size: 0.75rem;
-      white-space: nowrap;
+    .brand-text-wrap { min-width: 0; }
+    .brand-name {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .brand-user {
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    /* Status, Auto-Sync & Install Strip */
-    .status-strip {
+    .role-badge {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(41, 98, 255, 0.13);
+      color: var(--accent-link);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
       display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Status Strip */
+    .status-row {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .status-group {
+      display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 7px;
-      margin-bottom: 13px;
-      padding: 0 2px;
     }
 
-    .status-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .mini-pill {
+    .status-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 10px;
+      padding: 7px 12px;
       border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-card);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 0.71rem;
       font-weight: 700;
-      background: var(--clay-white);
-      color: var(--ink);
-      box-shadow:
-        0 5px 12px rgba(42, 102, 194, 0.14),
-        inset 0 -2px 4px rgba(147, 197, 253, 0.35),
-        inset 0 2px 3px rgba(255, 255, 255, 0.95);
-      border: none;
+      box-shadow: var(--shadow-pill);
       cursor: pointer;
     }
 
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .dot-online { background: var(--clay-green); box-shadow: 0 0 8px rgba(46, 196, 116, 0.7); }
-    .dot-offline { background: var(--clay-coral); box-shadow: 0 0 8px rgba(242, 92, 102, 0.7); }
-    .dot-sync { background: var(--clay-blue); animation: pulseDot 1s infinite ease-in-out; }
+    .dot-online { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.65); }
+    .dot-offline { background: #ef4456; box-shadow: 0 0 8px rgba(239, 68, 86, 0.65); }
+    .dot-sync { background: #2d5dff; animation: pulseDot 1s infinite ease-in-out; }
 
     @keyframes pulseDot {
-      0%, 100% { transform: scale(0.9); opacity: 0.65; }
+      0%, 100% { transform: scale(0.88); opacity: 0.65; }
       50% { transform: scale(1.25); opacity: 1; }
     }
 
-    .btn-logout-mini {
-      padding: 6px 11px;
-      font-size: 0.71rem;
-      color: #dc2626;
-    }
-
-    /* Install Banner Pill (Hilang otomatis jika sudah terpasang) */
-    .install-banner {
-      background: var(--clay-white);
-      border-radius: 22px;
-      padding: 10px 13px;
-      margin-bottom: 13px;
+    /* Install Banner */
+    .install-card {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      box-shadow: var(--clay-white-shadow);
+      box-shadow: var(--shadow-card);
     }
-    .install-banner-info {
-      font-size: 0.76rem;
-      line-height: 1.35;
-      color: var(--ink-soft);
-    }
-    .install-banner-info strong { color: var(--ink); font-size: 0.8rem; }
+    .install-card-text { font-size: 0.75rem; color: var(--ink-soft); line-height: 1.38; }
+    .install-card-text strong { color: var(--ink); font-size: 0.8rem; }
 
-    /* Search Pill Bar */
-    .search-pill-wrap {
+    /* Search Bar */
+    .search-wrap {
       position: relative;
-      margin-bottom: 13px;
+      margin-bottom: 16px;
     }
-
-    .search-icon {
+    .search-clear-btn {
       position: absolute;
-      left: 17px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #64748b;
-      pointer-events: none;
-      display: flex;
-    }
-
-    .search-pill {
-      width: 100%;
-      padding: 13px 42px 13px 44px;
-      border: none;
-      border-radius: 999px;
-      font-size: 0.91rem;
-      font-family: inherit;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--clay-white);
-      box-shadow: var(--clay-white-shadow);
-      outline: none;
-    }
-    .search-pill::placeholder { color: #7c8da6; font-weight: 500; }
-
-    .search-clear {
-      position: absolute;
-      right: 12px;
+      right: 13px;
       top: 50%;
       transform: translateY(-50%);
       width: 26px;
       height: 26px;
       border-radius: 50%;
       border: none;
-      background: rgba(100, 116, 139, 0.14);
-      color: #475569;
-      font-size: 0.85rem;
+      background: rgba(120, 136, 168, 0.2);
+      color: var(--ink);
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       display: none;
       align-items: center;
       justify-content: center;
     }
-    .search-clear.show { display: flex; }
+    .search-clear-btn.show { display: flex; }
 
-    /* Category Pills */
-    .tabs-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 3px 2px 13px;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .tabs-scroll::-webkit-scrollbar { display: none; }
-
-    .cat-pill {
-      border: none;
-      border-radius: 999px;
-      padding: 8px 13px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--clay-white);
-      color: var(--ink);
-      box-shadow:
-        0 6px 14px rgba(42, 102, 194, 0.14),
-        inset 0 -3px 5px rgba(147, 197, 253, 0.34),
-        inset 0 2px 4px rgba(255, 255, 255, 0.95);
-      transition: transform 0.12s ease;
-    }
-    .cat-pill:active { transform: scale(0.95); }
-    .cat-pill.active {
-      background: var(--clay-blue);
-      color: #fff;
-      box-shadow: var(--clay-blue-shadow);
-    }
-
-    .cat-count {
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 0.67rem;
-      background: rgba(82, 103, 245, 0.13);
-      color: #4355db;
-    }
-    .cat-pill.active .cat-count { background: rgba(255, 255, 255, 0.26); color: #fff; }
-
-    /* Background Mini Progress Bar (Klik untuk buka detail SweetAlert 3D) */
-    .progress-clay {
+    /* Background Sync Mini Bar */
+    .progress-bar-card {
       display: none;
-      background: var(--clay-white);
-      border-radius: 22px;
-      padding: 11px 14px;
-      margin-bottom: 13px;
-      box-shadow: var(--clay-white-shadow);
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
       cursor: pointer;
     }
-    .progress-clay.show { display: block; }
-    .progress-top {
+    .progress-bar-card.show { display: block; }
+    .pb-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 800;
       color: var(--ink);
-      margin-bottom: 6px;
-    }
-    .progress-sub {
-      font-size: 0.69rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      margin-top: 5px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+      margin-bottom: 7px;
     }
     .progress-track {
-      height: 10px;
-      background: #dcebff;
+      height: 9px;
+      background: rgba(132, 164, 232, 0.24);
       border-radius: 999px;
       overflow: hidden;
-      box-shadow: inset 0 2px 4px rgba(37, 99, 235, 0.16);
     }
     .progress-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: var(--clay-blue);
+      background: var(--btn-blue);
       transition: width 0.18s linear;
     }
-
-    /* ==================== GLASS TRAY & FILE CARDS ==================== */
-    .glass-tray {
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 28px;
-      padding: 20px 13px 15px;
-      position: relative;
-      box-shadow:
-        0 14px 32px rgba(37, 99, 235, 0.12),
-        inset 0 2px 6px rgba(255, 255, 255, 0.78);
+    .pb-sub {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--ink-muted);
     }
 
-    .tray-meta {
+    /* Section Header */
+    .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      margin: 4px 2px 11px;
+    }
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .section-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-link);
+    }
+
+    /* ==================== GRID MENU PERSEGI EMPAT + IKON 3D ==================== */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+
+    .cat-square-card {
+      position: relative;
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 16px 14px 15px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 146px;
+      overflow: hidden;
+    }
+
+    .cat-square-card:active {
+      transform: scale(0.965);
+      border-color: rgba(45, 93, 255, 0.55);
+    }
+
+    .cat-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cat-3d-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 10px 20px rgba(45, 93, 255, 0.2),
+        inset 0 2px 5px rgba(255, 255, 255, 0.65);
+      flex-shrink: 0;
+    }
+
+    .cat-count-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(41, 98, 255, 0.11);
+      color: var(--accent-link);
+    }
+
+    .cat-new-dot {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--btn-coral);
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 10px rgba(239, 68, 86, 0.36);
+    }
+
+    .cat-card-name {
+      font-size: 0.87rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .cat-card-meta {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 6px;
+    }
+
+    .cat-arrow {
+      color: var(--accent-link);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    /* ==================== DASHBOARD (MENGGANTIKAN LIST BAWAH) ==================== */
+    .dashboard-panel {
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 28px;
+      padding: 18px 15px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .dash-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px 9px;
+      text-align: center;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .kpi-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .kpi-label {
+      margin-top: 3px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .dash-chart-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .dash-chart-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-row {
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+    .chart-row:last-child { margin-bottom: 0; }
+
+    .chart-row-head {
+      display: flex;
+      justify-content: space-between;
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--ink-soft);
-      margin-bottom: 11px;
-      padding: 0 6px;
+      margin-bottom: 4px;
+    }
+    .chart-bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(132, 164, 232, 0.2);
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--btn-blue);
+      transition: width 0.35s ease;
     }
 
+    .dash-sync-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dash-sync-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      padding: 0 4px;
+    }
+
+    .btn-sync-hero {
+      width: 100%;
+      height: 50px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    /* ==================== HALAMAN LIST DI DALAM KATEGORI ==================== */
+    .cat-detail-header {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cat-detail-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+
+    .btn-back-pill {
+      padding: 8px 13px;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cat-detail-title-wrap { flex: 1; min-width: 0; }
+    .cat-detail-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .cat-detail-sub {
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .cat-detail-actions {
+      display: flex;
+      gap: 9px;
+    }
+
+    /* File List Cards (Hanya muncul di dalam Kategori / Hasil Cari) */
     .file-list {
       display: flex;
       flex-direction: column;
       gap: 11px;
     }
 
-    .file-pill {
-      background: var(--clay-white);
-      border-radius: 26px;
-      padding: 11px 12px;
+    .file-card {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 12px 13px;
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       cursor: pointer;
-      box-shadow: var(--clay-white-shadow);
-      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.13s ease, border-color 0.13s ease;
       content-visibility: auto;
       contain-intrinsic-size: 68px;
     }
-    .file-pill:active {
+    .file-card:active {
       transform: scale(0.975);
-      background: var(--clay-blue);
-      color: #fff;
-      box-shadow: var(--clay-blue-shadow);
+      border-color: rgba(45, 93, 255, 0.55);
     }
-    .file-pill:active .file-name,
-    .file-pill:active .file-meta { color: #fff; }
-    .file-pill:active .folder-mini-tag { background: rgba(255,255,255,0.24); color: #fff; }
-    .file-pill:active .open-circle { background: #ffffff; color: #5267f5; }
 
-    .status-squircle {
-      width: 38px;
-      height: 38px;
-      border-radius: 13px;
-      background: var(--clay-green);
+    .pdf-squircle {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--btn-green);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow:
-        0 6px 14px rgba(46, 196, 116, 0.36),
-        inset 0 -3px 5px rgba(17, 128, 70, 0.32),
-        inset 0 2px 4px rgba(210, 255, 229, 0.75);
+      box-shadow: 0 7px 15px rgba(16, 185, 129, 0.32), inset 0 2px 4px rgba(255,255,255,0.45);
+    }
+    .pdf-squircle.is-new {
+      background: var(--btn-amber);
+      box-shadow: 0 7px 15px rgba(245, 158, 11, 0.36), inset 0 2px 4px rgba(255,255,255,0.5);
     }
 
-    .status-squircle.is-new {
-      background: var(--clay-amber);
-      box-shadow:
-        0 6px 14px rgba(245, 158, 11, 0.4),
-        inset 0 -3px 5px rgba(180, 83, 9, 0.3),
-        inset 0 2px 4px rgba(255, 245, 200, 0.8);
-    }
-
-    .file-body { flex: 1; min-width: 0; }
+    .file-info { flex: 1; min-width: 0; }
     .file-name {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 800;
       color: var(--ink);
-      line-height: 1.32;
+      line-height: 1.35;
       word-break: break-word;
     }
-
     .file-meta {
       margin-top: 5px;
       font-size: 0.7rem;
@@ -767,44 +1149,40 @@
     }
 
     .folder-mini-tag {
-      background: rgba(82, 103, 245, 0.13);
-      color: #4253d6;
+      background: rgba(41, 98, 255, 0.12);
+      color: var(--accent-link);
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
     }
 
     .new-badge {
-      background: var(--clay-coral);
+      background: var(--btn-coral);
       color: #fff;
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.63rem;
-      letter-spacing: 0.03em;
-      box-shadow: 0 3px 8px rgba(242, 92, 102, 0.35);
+      font-size: 0.61rem;
+      letter-spacing: 0.04em;
     }
 
     .open-circle {
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: var(--clay-blue);
+      background: var(--btn-blue);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow:
-        0 6px 14px rgba(74, 93, 242, 0.34),
-        inset 0 -2px 4px rgba(36, 48, 168, 0.34),
-        inset 0 2px 3px rgba(190, 206, 255, 0.65);
+      box-shadow: 0 6px 14px rgba(45, 93, 255, 0.32);
     }
 
-    .empty-clay {
-      background: rgba(255, 255, 255, 0.58);
-      border: 1.5px dashed rgba(82, 103, 245, 0.35);
+    .empty-card {
+      background: var(--surface-card);
+      border: 1.5px dashed var(--border-subtle);
       border-radius: 22px;
       padding: 28px 16px;
       text-align: center;
@@ -813,46 +1191,34 @@
       line-height: 1.5;
     }
 
-    /* Bottom Action Buttons */
-    .bottom-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-      margin-top: 15px;
-    }
-    .bottom-actions.single { grid-template-columns: 1fr; }
-    .bottom-btn { padding: 13px 14px; font-size: 0.87rem; text-align: center; }
-
     /* ==================== ADMIN MODAL ==================== */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(10, 16, 38, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       align-items: flex-end;
       justify-content: center;
     }
     .modal-overlay.open { display: flex; }
-    @media (min-width: 600px) {
-      .modal-overlay { align-items: center; padding: 16px; }
-    }
+    @media (min-width: 600px) { .modal-overlay { align-items: center; padding: 16px; } }
 
     .admin-sheet {
       width: 100%;
       max-width: 540px;
       max-height: 90vh;
-      background: var(--shell-bg);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 32px 32px 0 0;
+      background: var(--swal-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 30px 30px 0 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 -10px 40px rgba(29, 78, 168, 0.28);
+      box-shadow: 0 -14px 44px rgba(10, 26, 74, 0.3);
     }
-    @media (min-width: 600px) { .admin-sheet { border-radius: 32px; } }
+    @media (min-width: 600px) { .admin-sheet { border-radius: 30px; } }
 
     .sheet-head {
       padding: 16px 20px 10px;
@@ -860,58 +1226,74 @@
       justify-content: space-between;
       align-items: center;
     }
-    .sheet-head h2 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+    .sheet-head h2 { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--ink); }
 
     .sheet-body {
-      padding: 8px 16px 22px;
+      padding: 8px 16px 24px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
 
-    .admin-form-tray {
-      background: var(--glass-bg);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 26px;
+    .admin-form-box {
+      background: var(--swal-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 24px;
       padding: 16px;
       margin-bottom: 16px;
     }
-    .admin-form-tray h3 { margin: 0 0 12px 4px; font-size: 0.9rem; font-weight: 800; }
+    .admin-form-box h3 { margin: 0 0 12px 2px; font-size: 0.88rem; font-weight: 800; color: var(--ink); }
+
+    .field-lbl {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0 0 6px 6px;
+    }
+
+    .form-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
 
     .fm-card {
-      background: var(--clay-white);
-      border-radius: 22px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
       padding: 12px 14px;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      box-shadow: var(--clay-white-shadow);
+      box-shadow: var(--shadow-pill);
     }
-    .fm-name { font-size: 0.85rem; font-weight: 800; }
-    .fm-id { font-size: 0.7rem; color: var(--ink-muted); word-break: break-all; margin-top: 2px; }
+    .fm-name { font-size: 0.84rem; font-weight: 800; color: var(--ink); }
+    .fm-id { font-size: 0.68rem; color: var(--ink-muted); word-break: break-all; margin-top: 2px; }
     .fm-actions { display: flex; gap: 7px; flex-shrink: 0; }
-    .fm-btn { padding: 7px 12px; font-size: 0.73rem; }
+    .fm-btn { padding: 7px 12px; font-size: 0.72rem; }
 
-    /* ==================== PDF VIEWER FULLSCREEN (LAZY RENDER) ==================== */
+    /* ==================== PDF VIEWER FULLSCREEN ==================== */
     .viewer-modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: #14223d;
+      background: #0d152c;
       flex-direction: column;
     }
     .viewer-modal.open { display: flex; }
 
     .viewer-header {
-      background: linear-gradient(180deg, #98d4ff 0%, #b5e2ff 100%);
+      background: var(--surface-card);
       color: var(--ink);
       padding: 10px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid var(--border-subtle);
     }
     .viewer-title {
       flex: 1;
@@ -923,7 +1305,7 @@
     }
 
     .viewer-controls {
-      background: rgba(18, 33, 62, 0.95);
+      background: #111c3a;
       padding: 9px 12px;
       display: flex;
       justify-content: center;
@@ -932,7 +1314,7 @@
     }
     .btn-zoom { padding: 7px 14px; font-size: 0.8rem; }
     .zoom-info { color: #e2e8f0; font-size: 0.8rem; font-weight: 700; min-width: 48px; text-align: center; }
-    .page-info { color: #93c5fd; font-size: 0.76rem; font-weight: 700; margin-left: 4px; }
+    .page-info { color: #93c5fd; font-size: 0.75rem; font-weight: 700; margin-left: 4px; }
 
     .viewer-body {
       flex: 1;
@@ -959,155 +1341,355 @@
       flex-shrink: 0;
     }
 
-    .pdf-canvas {
-      display: block;
-      border-radius: 10px;
-    }
-    .viewer-msg { color: #cbd5e1; margin-top: 40px; font-size: 0.9rem; font-weight: 600; }
+    .pdf-canvas { display: block; border-radius: 10px; }
+    .viewer-msg { color: #cbd5e1; margin-top: 40px; font-size: 0.88rem; font-weight: 600; }
   </style>
 </head>
 <body>
 
-  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <!-- Dekorasi 3D Rings & Orbs Latar (Mengikuti Gambar 1) -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="decor-ring-tl"></div>
+    <div class="decor-orb-r"></div>
+    <div class="decor-ring-br"></div>
+    <div class="decor-orb-bl"></div>
+  </div>
+
+  <!-- ==================== HALAMAN LOGIN (MENGIKUTI GAMBAR 1) ==================== -->
   <section id="loginView" class="login-wrap">
-    <div class="login-shell">
-      <div class="login-head">
-        <h1 class="login-title">SAKU FABRIKASI</h1>
-        <button type="button" class="clay-pill clay-pill-white login-badge" onclick="showInstallGuide()">
-          Pasang di HP
-        </button>
+    <button type="button" class="btn-icon-sq login-theme-float" onclick="toggleTheme()" title="Ganti Mode Terang / Gelap" aria-label="Ganti Tema">
+      <span class="theme-icon-slot"></span>
+    </button>
+
+    <div class="login-inner">
+      <!-- Logo 3D Squircle -->
+      <div class="login-logo-squircle">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="waveWhite" x1="28" y1="6" x2="54" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#c9d8ff"/>
+            </linearGradient>
+            <linearGradient id="waveMid" x1="16" y1="14" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#42a5ff"/>
+              <stop offset="55%" stop-color="#2268ff"/>
+              <stop offset="100%" stop-color="#1942d8"/>
+            </linearGradient>
+            <linearGradient id="waveDeep" x1="10" y1="24" x2="40" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1a56f0"/>
+              <stop offset="100%" stop-color="#0b1f82"/>
+            </linearGradient>
+            <filter id="wShadow" x="-15%" y="-15%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#1d4ed8" flood-opacity="0.32"/>
+            </filter>
+          </defs>
+          <g filter="url(#wShadow)">
+            <!-- Layer Atas Putih Es -->
+            <path d="M35 8C33 15 39 19 45 24C50 28 51 35 45 41C47 34 42 29 36 25C30 20 29 13 35 8Z" fill="url(#waveWhite)"/>
+            <!-- Layer Tengah Biru Elektrik -->
+            <path d="M27 14C22 22 29 28 36 33C42 38 43 46 35 53C38 45 32 40 25 35C18 29 18 20 27 14Z" fill="url(#waveMid)"/>
+            <!-- Layer Bawah Biru Deep -->
+            <path d="M18 27C15 34 21 40 27 45C32 49 33 54 28 58C29 53 24 49 18 44C12 39 12 32 18 27Z" fill="url(#waveDeep)"/>
+          </g>
+        </svg>
       </div>
 
-      <div class="login-tray">
-        <div class="tray-notch"></div>
-        <form id="loginForm" onsubmit="handleLogin(event)">
-          <div class="field-group">
-            <label for="nikInput">NIK Karyawan</label>
-            <input id="nikInput" class="clay-input" type="text" inputmode="numeric" placeholder="Masukkan NIK Anda" required>
-          </div>
-          <div class="field-group">
-            <label for="pwdInput">Password</label>
-            <input id="pwdInput" class="clay-input" type="password" placeholder="Masukkan Password" required>
-          </div>
-          <button id="btnLogin" class="clay-pill clay-pill-blue bottom-btn" style="width:100%;margin-top:6px;" type="submit">
-            Masuk Aplikasi
+      <h1 class="login-heading">SAKU FABRIKASI</h1>
+      <p class="login-subtitle">Sign in to continue</p>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="input-field-wrap">
+          <span class="input-left-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <input id="nikInput" class="icy-input" type="text" inputmode="numeric" placeholder="NIK Karyawan" required>
+        </div>
+
+        <div class="input-field-wrap">
+          <span class="input-left-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <input id="pwdInput" class="icy-input" type="password" placeholder="Password" required>
+          <button type="button" class="input-right-btn" onclick="togglePasswordVisibility()" aria-label="Lihat Password">
+            <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
           </button>
-        </form>
+        </div>
+
+        <div class="login-meta-row">
+          <label class="remember-label">
+            <input type="checkbox" id="rememberNikCheck" checked>
+            <span>Remember Me</span>
+          </label>
+          <button type="button" class="link-action" onclick="showInstallGuide()">Pasang di HP?</button>
+        </div>
+
+        <button id="btnLogin" class="btn-3d btn-3d-primary btn-login-hero" type="submit">
+          <span>Login</span>
+          <span class="btn-arrow-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </span>
+        </button>
+      </form>
+
+      <div class="login-divider">Offline Document Vault</div>
+
+      <div class="login-badges-row">
+        <div class="mini-feat-sq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2962ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span>OFFLINE</span>
+        </div>
+        <div class="mini-feat-sq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>SYNC</span>
+        </div>
+        <div class="mini-feat-sq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>PDF</span>
+        </div>
       </div>
 
-      <div class="login-note">
-        Auto-Sync aktif otomatis saat ada sinyal. Seluruh dokumen PDF tetap dapat dibuka cepat saat <strong>Offline</strong>.
-      </div>
+      <div class="login-footer-track">IKK &bull; SOP &bull; IK FABRIKASI</div>
     </div>
   </section>
 
-  <!-- ==================== HALAMAN UTAMA ==================== -->
+  <!-- ==================== HALAMAN UTAMA APLIKASI ==================== -->
   <div id="appView" class="hidden">
-    <div class="app-outer">
-      <div class="app-shell">
+    <div class="app-wrap">
 
-        <!-- Top Bar -->
-        <div class="top-bar">
-          <div style="min-width:0;">
-            <h1 class="brand-title">SAKU FABRIKASI</h1>
-            <div class="user-sub">
+      <!-- Header Utama -->
+      <header class="app-header">
+        <div class="brand-left">
+          <div class="mini-logo-sq">
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+              <path d="M35 8C33 15 39 19 45 24C50 28 51 35 45 41C47 34 42 29 36 25C30 20 29 13 35 8Z" fill="#a8c7ff"/>
+              <path d="M27 14C22 22 29 28 36 33C42 38 43 46 35 53C38 45 32 40 25 35C18 29 18 20 27 14Z" fill="#2962ff"/>
+              <path d="M18 27C15 34 21 40 27 45C32 49 33 54 28 58C29 53 24 49 18 44C12 39 12 32 18 27Z" fill="#102a8f"/>
+            </svg>
+          </div>
+          <div class="brand-text-wrap">
+            <h1 class="brand-name">SAKU FABRIKASI</h1>
+            <div class="brand-user">
               <span id="userNameText">-</span>
-              <span id="userRoleBadge" class="role-chip">USER</span>
+              <span id="userRoleBadge" class="role-badge">USER</span>
             </div>
           </div>
-          <div class="top-right-btns">
-            <button id="btnAdminTop" class="clay-pill clay-pill-blue top-action-btn hidden" onclick="openAdminModal()">
-              + Link Drive
-            </button>
-          </div>
         </div>
 
-        <!-- Status Jaringan, Auto-Sync, Pasang HP, & Keluar -->
-        <div class="status-strip">
-          <div class="status-left">
-            <span class="mini-pill" style="cursor:default;">
-              <span id="netDot" class="dot dot-online"></span>
-              <span id="netText">Online</span>
-            </span>
-            <button id="autoSyncPill" class="mini-pill" onclick="toggleAutoSync()">
-              <span id="autoSyncDot" class="dot dot-online"></span>
-              <span id="autoSyncLabel">Auto-Sync: ON</span>
-            </button>
-            <button id="btnInstallMini" class="mini-pill" onclick="showInstallGuide()">
-              <span>+ Layar HP</span>
-            </button>
-          </div>
-          <button class="clay-pill clay-pill-white btn-logout-mini" onclick="handleLogout()">Keluar</button>
-        </div>
-
-        <!-- Banner Ajakan Pasang di Layar HP (Otomatis hilang jika sudah terpasang) -->
-        <div id="installBanner" class="install-banner hidden">
-          <div class="install-banner-info">
-            <strong>Pasang SAKU FABRIKASI di HP</strong><br>
-            Buka dokumen lebih cepat seperti aplikasi biasa &amp; lebih stabil saat offline.
-          </div>
-          <button class="clay-pill clay-pill-green" style="padding:8px 13px;font-size:0.74rem;white-space:nowrap;" onclick="showInstallGuide()">
-            Cara Pasang
+        <div class="header-controls">
+          <button id="btnAdminTop" class="btn-3d btn-3d-primary hidden" style="padding:9px 13px;font-size:0.74rem;" onclick="openAdminModal()">
+            + Drive
+          </button>
+          <button type="button" class="btn-icon-sq" onclick="toggleTheme()" title="Ganti Mode Terang / Gelap">
+            <span class="theme-icon-slot"></span>
+          </button>
+          <button type="button" class="btn-icon-sq" onclick="handleLogout()" title="Keluar" style="color:#ef4456;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
           </button>
         </div>
+      </header>
 
-        <!-- Search Pill Bar -->
-        <div class="search-pill-wrap">
-          <span class="search-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Bar Status Jaringan, Auto-Sync & Install -->
+      <div class="status-row">
+        <div class="status-group">
+          <span class="status-chip" style="cursor:default;">
+            <span id="netDot" class="dot dot-online"></span>
+            <span id="netText">Online</span>
+          </span>
+          <button id="autoSyncPill" class="status-chip" onclick="toggleAutoSync()">
+            <span id="autoSyncDot" class="dot dot-online"></span>
+            <span id="autoSyncLabel">Auto-Sync: ON</span>
+          </button>
+        </div>
+        <button id="btnInstallMini" class="status-chip" onclick="showInstallGuide()">
+          <span>+ Layar HP</span>
+        </button>
+      </div>
+
+      <!-- Banner Pasang di Layar HP -->
+      <div id="installBanner" class="install-card hidden">
+        <div class="install-card-text">
+          <strong>Pasang SAKU FABRIKASI di HP</strong><br>
+          Akses instan dari layar utama &amp; penyimpanan offline lebih awet.
+        </div>
+        <button class="btn-3d btn-3d-primary" style="padding:8px 14px;font-size:0.74rem;white-space:nowrap;" onclick="showInstallGuide()">
+          Pasang
+        </button>
+      </div>
+
+      <!-- Progres Sinkronisasi Latar (Tap untuk buka SweetAlert 3D) -->
+      <div id="progressBox" class="progress-bar-card" onclick="reopenSyncModal()">
+        <div class="pb-top">
+          <span id="progressText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Menyinkronkan Drive...</span>
+          <span id="progressPctText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div class="pb-sub">
+          <span id="progressBytesText">0 MB / 0 MB</span>
+          <span id="progressSpeedText">Tap untuk detail</span>
+        </div>
+      </div>
+
+      <!-- ==================== MODE 1: HOME (GRID PERSEGI EMPAT 3D + DASHBOARD) ==================== -->
+      <div id="homeMainSection">
+        <!-- Pencarian Global -->
+        <div class="search-wrap">
+          <span class="input-left-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </span>
           <input
             type="text"
-            id="searchInput"
-            class="search-pill"
-            placeholder="Cari unit, IKK, SOP, IK..."
-            oninput="handleSearchInput()"
+            id="globalSearchInput"
+            class="icy-input"
+            placeholder="Cari cepat IKK, unit, SOP, IK..."
+            oninput="handleGlobalSearch()"
           >
-          <button id="searchClear" class="search-clear" type="button" onclick="clearSearch()">×</button>
+          <button id="globalSearchClear" class="search-clear-btn" type="button" onclick="clearGlobalSearch()">×</button>
         </div>
 
-        <!-- Tab Kategori Folder -->
-        <div id="folderTabs" class="tabs-scroll"></div>
-
-        <!-- Bar Progres Sinkronisasi Latar (Klik untuk buka detail SweetAlert 3D) -->
-        <div id="progressBox" class="progress-clay" onclick="reopenSyncModal()">
-          <div class="progress-top">
-            <span id="progressText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Menyinkronkan...</span>
-            <span id="progressPctText">0%</span>
+        <!-- Hasil Pencarian Global (Hanya tampil jika pengguna mengetik di pencarian) -->
+        <div id="globalSearchSection" class="hidden">
+          <div class="section-head">
+            <span class="section-title">Hasil Pencarian</span>
+            <span id="globalSearchCount" class="section-sub">0 file</span>
           </div>
-          <div class="progress-track">
-            <div id="progressFill" class="progress-fill"></div>
-          </div>
-          <div class="progress-sub">
-            <span id="progressBytesText">0 MB / 0 MB</span>
-            <span id="progressSpeedText">Tap untuk detail</span>
-          </div>
+          <div id="globalSearchList" class="file-list"></div>
         </div>
 
-        <!-- Frosted Glass Tray Daftar PDF -->
-        <div class="glass-tray">
-          <div class="tray-notch"></div>
-          <div class="tray-meta">
-            <span id="statsText">0 PDF siap offline</span>
-            <span id="lastSyncText">Belum sinkron</span>
+        <!-- Konten Utama: Grid Kotak Kategori 3D + Dashboard -->
+        <div id="homeDashboardContent">
+          <div class="section-head">
+            <span class="section-title">Menu Dokumen</span>
+            <span id="categoryCountLabel" class="section-sub">0 Kategori</span>
           </div>
-          <div id="fileList" class="file-list"></div>
-        </div>
 
-        <!-- Bottom Dual Clay Action Buttons -->
-        <div id="bottomActions" class="bottom-actions single">
-          <button id="btnSyncAll" class="clay-pill clay-pill-blue bottom-btn" onclick="syncDrive('ALL', { silent: false })">
-            Sync Semua
-          </button>
-          <button id="btnSyncTab" class="clay-pill clay-pill-white bottom-btn hidden" onclick="syncDrive('ACTIVE', { silent: false })">
-            Sync Folder Ini
-          </button>
-        </div>
+          <!-- Grid Kotak Persegi Empat dengan Ikon 3D -->
+          <div id="categoryGrid" class="category-grid"></div>
 
+          <!-- Dashboard Statistik & Monitoring Offline -->
+          <div class="section-head">
+            <span class="section-title">Dashboard Offline</span>
+            <span id="lastSyncText" class="section-sub">Belum sinkron</span>
+          </div>
+
+          <section class="dashboard-panel">
+            <div class="dash-kpi-grid">
+              <div class="kpi-box">
+                <div id="kpiTotalFiles" class="kpi-value">0</div>
+                <div class="kpi-label">PDF Offline</div>
+              </div>
+              <div class="kpi-box">
+                <div id="kpiTotalFolders" class="kpi-value">0</div>
+                <div class="kpi-label">Kategori</div>
+              </div>
+              <div class="kpi-box">
+                <div id="kpiTotalSize" class="kpi-value">0 MB</div>
+                <div class="kpi-label">Memori HP</div>
+              </div>
+            </div>
+
+            <div class="dash-chart-card">
+              <div class="dash-chart-title">
+                <span>Distribusi Dokumen per Kategori</span>
+                <span id="dashNewSummary" style="font-size:0.68rem;color:var(--accent-link);"></span>
+              </div>
+              <div id="dashCategoryBars"></div>
+            </div>
+
+            <div class="dash-sync-footer">
+              <div class="dash-sync-info">
+                <span id="dashSyncStatusText">Siap diakses tanpa jaringan</span>
+                <span id="dashPendingLogText"></span>
+              </div>
+              <button id="btnSyncAll" class="btn-3d btn-3d-primary btn-sync-hero" onclick="syncDrive('ALL', { silent: false })">
+                <span>Sinkronkan Semua Folder</span>
+                <span class="btn-arrow-circle" style="width:34px;height:34px;right:8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </section>
+        </div>
       </div>
+
+      <!-- ==================== MODE 2: LIST FILE DI DALAM KATEGORI TERPILIH ==================== -->
+      <div id="categoryListSection" class="hidden">
+        <div class="cat-detail-header">
+          <div class="cat-detail-top">
+            <button type="button" class="btn-3d btn-3d-white btn-back-pill" onclick="backToDashboard()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Menu</span>
+            </button>
+            <div id="catDetailIconSlot" class="cat-3d-badge" style="width:42px;height:42px;border-radius:14px;"></div>
+            <div class="cat-detail-title-wrap">
+              <h2 id="catDetailTitle" class="cat-detail-title">Kategori</h2>
+              <div id="catDetailStats" class="cat-detail-sub">0 PDF • 0 MB</div>
+            </div>
+          </div>
+
+          <div class="cat-detail-actions">
+            <div class="search-wrap" style="flex:1;margin-bottom:0;">
+              <span class="input-left-ico" style="left:14px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="catSearchInput"
+                class="icy-input"
+                style="padding:11px 36px 11px 40px;font-size:0.84rem;border-radius:14px;"
+                placeholder="Cari di folder ini..."
+                oninput="handleCatSearch()"
+              >
+              <button id="catSearchClear" class="search-clear-btn" style="right:8px;" type="button" onclick="clearCatSearch()">×</button>
+            </div>
+            <button id="btnSyncActive" class="btn-3d btn-3d-primary" style="padding:0 14px;border-radius:14px;font-size:0.76rem;white-space:nowrap;" onclick="syncDrive('ACTIVE', { silent: false })">
+              Sync Folder
+            </button>
+          </div>
+        </div>
+
+        <div id="catFileList" class="file-list"></div>
+      </div>
+
     </div>
   </div>
 
@@ -1116,32 +1698,32 @@
     <div class="admin-sheet">
       <div class="sheet-head">
         <h2>Kelola Link Google Drive</h2>
-        <button class="clay-pill clay-pill-white" style="padding:7px 14px;font-size:0.78rem;" onclick="closeAdminModal()">Tutup</button>
+        <button class="btn-3d btn-3d-white" style="padding:7px 14px;font-size:0.78rem;" onclick="closeAdminModal()">Tutup</button>
       </div>
       <div class="sheet-body">
-        <form id="folderForm" class="admin-form-tray" onsubmit="saveAdminFolder(event)">
+        <form id="folderForm" class="admin-form-box" onsubmit="saveAdminFolder(event)">
           <h3 id="formModeTitle">Tambah Link Folder Baru</h3>
           <input type="hidden" id="editIdKategori">
 
-          <div class="field-group">
-            <label for="folderNamaInput">Nama Kategori / Menu</label>
-            <input id="folderNamaInput" class="clay-input" type="text" placeholder="Misal: IKK SCHEDULE / JSA FABRIKASI" required>
+          <div style="margin-bottom:12px;">
+            <label class="field-lbl" for="folderNamaInput">Nama Kategori / Menu</label>
+            <input id="folderNamaInput" class="icy-input icy-input-plain" type="text" placeholder="Misal: IKK SCHEDULE / JSA FABRIKASI" required>
           </div>
-          <div class="field-group">
-            <label for="folderLinkInput">Link Folder Google Drive</label>
-            <input id="folderLinkInput" class="clay-input" type="url" placeholder="https://drive.google.com/drive/folders/..." required>
+          <div style="margin-bottom:12px;">
+            <label class="field-lbl" for="folderLinkInput">Link Folder Google Drive</label>
+            <input id="folderLinkInput" class="icy-input icy-input-plain" type="url" placeholder="https://drive.google.com/drive/folders/..." required>
           </div>
-          <div id="statusGroup" class="field-group hidden">
-            <label for="folderStatusInput">Status Folder</label>
-            <select id="folderStatusInput" class="clay-input">
+          <div id="statusGroup" class="hidden" style="margin-bottom:12px;">
+            <label class="field-lbl" for="folderStatusInput">Status Folder</label>
+            <select id="folderStatusInput" class="icy-input icy-input-plain">
               <option value="AKTIF">AKTIF (Tampil di Aplikasi)</option>
               <option value="NONAKTIF">NONAKTIF (Disembunyikan)</option>
             </select>
           </div>
 
-          <div class="bottom-actions" style="margin-top:12px;">
-            <button id="btnSaveFolder" type="submit" class="clay-pill clay-pill-blue bottom-btn">Simpan</button>
-            <button id="btnCancelEdit" type="button" class="clay-pill clay-pill-white bottom-btn" onclick="resetFolderForm()">Reset</button>
+          <div class="form-btn-row">
+            <button id="btnSaveFolder" type="submit" class="btn-3d btn-3d-primary" style="padding:12px;">Simpan</button>
+            <button type="button" class="btn-3d btn-3d-white" style="padding:12px;" onclick="resetFolderForm()">Reset</button>
           </div>
         </form>
 
@@ -1153,14 +1735,14 @@
   <!-- ==================== MODAL PDF VIEWER OFFLINE ==================== -->
   <div id="viewerModal" class="viewer-modal">
     <div class="viewer-header">
-      <button class="clay-pill clay-pill-white" style="padding:7px 14px;font-size:0.8rem;" onclick="closeViewer()">Kembali</button>
+      <button class="btn-3d btn-3d-white" style="padding:7px 14px;font-size:0.78rem;" onclick="closeViewer()">Kembali</button>
       <div id="viewerTitle" class="viewer-title">Dokumen PDF</div>
     </div>
     <div class="viewer-controls">
-      <button class="clay-pill clay-pill-white btn-zoom" onclick="changeZoom(-0.25)">-</button>
+      <button class="btn-3d btn-3d-white btn-zoom" onclick="changeZoom(-0.25)">-</button>
       <span id="zoomLabel" class="zoom-info">100%</span>
-      <button class="clay-pill clay-pill-white btn-zoom" onclick="changeZoom(0.25)">+</button>
-      <button class="clay-pill clay-pill-blue btn-zoom" onclick="resetZoom()">Fit</button>
+      <button class="btn-3d btn-3d-white btn-zoom" onclick="changeZoom(0.25)">+</button>
+      <button class="btn-3d btn-3d-primary btn-zoom" onclick="resetZoom()">Fit</button>
       <span id="pageCountLabel" class="page-info"></span>
     </div>
     <div id="viewerBody" class="viewer-body"></div>
@@ -1178,9 +1760,11 @@
     }
 
     // =========================================================================
-    // KONSTANTA & STATE APLIKASI
+    // KONSTANTA & STATE
     // =========================================================================
     const SESSION_KEY       = 'doc_fab_session_v2';
+    const REMEMBER_NIK_KEY  = 'saku_fab_remember_nik';
+    const THEME_KEY         = 'saku_fab_theme_v6';
     const LOG_QUEUE_KEY     = 'doc_fab_log_queue_v2';
     const LAST_SYNC_KEY     = 'doc_fab_last_sync_v2';
     const AUTO_SYNC_KEY     = 'doc_fab_auto_sync_v3';
@@ -1198,7 +1782,7 @@
     let localFolders = [];
     let localFiles = [];
     let adminFoldersCache = [];
-    let activeTab = 'ALL';
+    let activeCategory = null; // null = Home (Grid + Dashboard), 'ALL' atau idKategori = List Folder
     let isSyncing = false;
     let lastAutoCheckAt = 0;
     let periodicTimer = null;
@@ -1209,7 +1793,131 @@
     let syncTracker = null;
 
     // =========================================================================
-    // 1. HELPER SWEETALERT 3D CLAYMORPHISM
+    // 1. TEMA TERANG / GELAP (IKON BULAN / MATAHARI SEPERTI GAMBAR 1)
+    // =========================================================================
+    function applyTheme(theme) {
+      const mode = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', mode);
+      localStorage.setItem(THEME_KEY, mode);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', mode === 'dark' ? '#0b1124' : '#eef4ff');
+
+      const iconSvg = mode === 'dark'
+        ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="#0a1026" stroke="#0a1026" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+      document.querySelectorAll('.theme-icon-slot').forEach((el) => { el.innerHTML = iconSvg; });
+    }
+
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(curr === 'light' ? 'dark' : 'light');
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('pwdInput');
+      const eye = document.getElementById('eyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        eye.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+      } else {
+        inp.type = 'password';
+        eye.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+      }
+    }
+
+    // =========================================================================
+    // 2. IKON 3D KHUSUS UNTUK SETIAP KOTAK KATEGORI
+    // =========================================================================
+    function getCategoryVisual(name, isAll) {
+      const upper = String(name || '').toUpperCase();
+
+      if (isAll) {
+        return {
+          bg: 'linear-gradient(145deg, #4fa4ff 0%, #2b59ff 100%)',
+          svg: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="13" width="20" height="14" rx="4" fill="#ffffff" fill-opacity="0.38"/>
+            <rect x="4" y="9" width="24" height="16" rx="4.5" fill="#ffffff"/>
+            <rect x="8" y="14" width="10" height="2.6" rx="1.3" fill="#2b59ff"/>
+            <rect x="8" y="19" width="15" height="2.2" rx="1.1" fill="#93c5fd"/>
+          </svg>`
+        };
+      }
+
+      if (upper.includes('UN-SCHEDULE') || upper.includes('UNSCHEDULE')) {
+        return {
+          bg: 'linear-gradient(145deg, #ff9f43 0%, #ff5e62 100%)',
+          svg: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="12" fill="#ffffff" fill-opacity="0.22"/>
+            <path d="M17.5 5L8.5 17.5H15.2L14.2 27L23.5 14.5H16.8L17.5 5Z" fill="#ffffff"/>
+          </svg>`
+        };
+      }
+
+      if (upper.includes('SCHEDULE')) {
+        return {
+          bg: 'linear-gradient(145deg, #38bdf8 0%, #2563eb 100%)',
+          svg: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="5" y="7" width="22" height="20" rx="5" fill="#ffffff"/>
+            <path d="M5 12C5 9.24 7.24 7 10 7H22C24.76 7 27 9.24 27 12V13H5V12Z" fill="#bfdbfe"/>
+            <rect x="10" y="4" width="3" height="6" rx="1.5" fill="#ffffff"/>
+            <rect x="19" y="4" width="3" height="6" rx="1.5" fill="#ffffff"/>
+            <path d="M11.5 19.5L14.8 22.5L21 16.5" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+        };
+      }
+
+      if (upper.includes('KETINGGIAN') || upper.includes('HEIGHT')) {
+        return {
+          bg: 'linear-gradient(145deg, #22d3ee 0%, #4f46e5 100%)',
+          svg: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="9" y="5" width="3" height="22" rx="1.5" fill="#ffffff"/>
+            <rect x="20" y="5" width="3" height="22" rx="1.5" fill="#ffffff"/>
+            <rect x="10" y="10" width="12" height="2.6" rx="1.3" fill="#dbeafe"/>
+            <rect x="10" y="16" width="12" height="2.6" rx="1.3" fill="#dbeafe"/>
+            <rect x="10" y="22" width="12" height="2.6" rx="1.3" fill="#dbeafe"/>
+            <path d="M16 3L19.5 7H12.5L16 3Z" fill="#fef08a"/>
+          </svg>`
+        };
+      }
+
+      if (upper.includes('SOP')) {
+        return {
+          bg: 'linear-gradient(145deg, #818cf8 0%, #5b21b6 100%)',
+          svg: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4L26 8.5V16C26 22.1 21.7 26.8 16 28.5C10.3 26.8 6 22.1 6 16V8.5L16 4Z" fill="#ffffff"/>
+            <path d="M12 16.2L15 19.2L20.8 13.4" stroke="#5b21b6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+        };
+      }
+
+      if (upper.includes('IK ')) {
+        return {
+          bg: 'linear-gradient(145deg, #34d399 0%, #0d9488 100%)',
+          svg: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="5" width="20" height="23" rx="4.5" fill="#ffffff"/>
+            <rect x="11" y="3" width="10" height="4.5" rx="2.2" fill="#a7f3d0"/>
+            <rect x="10" y="12" width="12" height="2.4" rx="1.2" fill="#0d9488"/>
+            <rect x="10" y="17" width="12" height="2.4" rx="1.2" fill="#5eead4"/>
+            <rect x="10" y="22" width="8" height="2.4" rx="1.2" fill="#5eead4"/>
+          </svg>`
+        };
+      }
+
+      // Default untuk kategori tambahan baru dari Admin
+      return {
+        bg: 'linear-gradient(145deg, #60a5fa 0%, #4f46e5 100%)',
+        svg: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <path d="M4 10C4 7.79 5.79 6 8 6H13.5L16.2 9H24C26.21 9 28 10.79 28 13V22C28 24.21 26.21 26 24 26H8C5.79 26 4 24.21 4 22V10Z" fill="#ffffff"/>
+          <rect x="9" y="15" width="14" height="2.6" rx="1.3" fill="#93c5fd"/>
+          <rect x="9" y="19.5" width="9" height="2.4" rx="1.2" fill="#c7d2fe"/>
+        </svg>`
+      };
+    }
+
+    // =========================================================================
+    // 3. SWEETALERT 3D HELPER
     // =========================================================================
     const SWAL_3D_BASE = {
       customClass: {
@@ -1231,10 +1939,7 @@
       return Swal.fire({
         ...SWAL_3D_BASE,
         ...options,
-        customClass: {
-          ...SWAL_3D_BASE.customClass,
-          ...(options.customClass || {})
-        }
+        customClass: { ...SWAL_3D_BASE.customClass, ...(options.customClass || {}) }
       });
     }
 
@@ -1257,7 +1962,7 @@
       Swal.fire({
         ...SWAL_3D_BASE,
         title,
-        html: `<div style="font-size:0.84rem;color:#334155;">${escapeHtml(subtitle || 'Mohon tunggu sebentar...')}</div>`,
+        html: `<div style="font-size:0.84rem;color:var(--ink-soft);">${escapeHtml(subtitle || 'Mohon tunggu sebentar...')}</div>`,
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
@@ -1266,7 +1971,7 @@
     }
 
     // =========================================================================
-    // 2. INDEXEDDB TERPISAH (pdf_meta & pdf_blobs) -> SUPER CEPAT DI HP
+    // 4. INDEXEDDB TERPISAH (pdf_meta & pdf_blobs) — KOMPATIBEL PENUH
     // =========================================================================
     const DB_NAME = 'DOC_FABRIKASI_OFFLINE_DB';
     const DB_VERSION = 3;
@@ -1277,16 +1982,9 @@
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
           const tx = e.target.transaction;
-
-          if (!db.objectStoreNames.contains('folders')) {
-            db.createObjectStore('folders', { keyPath: 'idKategori' });
-          }
-          if (!db.objectStoreNames.contains('pdf_meta')) {
-            db.createObjectStore('pdf_meta', { keyPath: 'cacheKey' });
-          }
-          if (!db.objectStoreNames.contains('pdf_blobs')) {
-            db.createObjectStore('pdf_blobs', { keyPath: 'cacheKey' });
-          }
+          if (!db.objectStoreNames.contains('folders')) db.createObjectStore('folders', { keyPath: 'idKategori' });
+          if (!db.objectStoreNames.contains('pdf_meta')) db.createObjectStore('pdf_meta', { keyPath: 'cacheKey' });
+          if (!db.objectStoreNames.contains('pdf_blobs')) db.createObjectStore('pdf_blobs', { keyPath: 'cacheKey' });
 
           if (db.objectStoreNames.contains('pdfs')) {
             const oldStore = tx.objectStore('pdfs');
@@ -1372,7 +2070,7 @@
     }
 
     // =========================================================================
-    // 3. PELACAKAN LENCANA "BARU" (FILE BARU DIUPLOAD ADMIN)
+    // 5. LENCANA BARU & PANDUAN PASANG DI HP
     // =========================================================================
     function getNewBadgesMap() {
       try {
@@ -1386,9 +2084,7 @@
         });
         if (changed) localStorage.setItem(NEW_BADGES_KEY, JSON.stringify(cleaned));
         return cleaned;
-      } catch (e) {
-        return {};
-      }
+      } catch (e) { return {}; }
     }
 
     function markFilesAsNew(cacheKeys) {
@@ -1404,16 +2100,12 @@
       if (map[cacheKey]) {
         delete map[cacheKey];
         localStorage.setItem(NEW_BADGES_KEY, JSON.stringify(map));
-        renderFiles();
+        refreshAllViews();
       }
     }
 
-    // =========================================================================
-    // 4. BANTUAN PASANG APLIKASI DI LAYAR HP (ANDROID & IPHONE)
-    // =========================================================================
     function isAppInstalled() {
-      return window.matchMedia('(display-mode: standalone)').matches ||
-             window.navigator.standalone === true;
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     }
 
     function isIOSDevice() {
@@ -1456,7 +2148,7 @@
           title: 'Pasang di Layar Utama HP',
           html: `
             <div class="swal-glass-card">
-              Pasang <strong>SAKU FABRIKASI</strong> sebagai aplikasi di layar utama HP agar:
+              Pasang <strong>SAKU FABRIKASI</strong> di layar utama HP agar:
               <ul class="swal-step-list">
                 <li>Langsung dibuka 1 ketukan tanpa buka browser</li>
                 <li>Penyimpanan PDF offline lebih stabil &amp; awet</li>
@@ -1485,19 +2177,19 @@
         <div class="swal-glass-card">
           <strong>Cara Pasang di iPhone / iPad (Safari):</strong>
           <ol class="swal-step-list">
-            <li>Pastikan halaman ini dibuka menggunakan browser <strong>Safari</strong> (bukan dari dalam WhatsApp).</li>
-            <li>Ketuk tombol <strong>Share</strong> (ikon kotak dengan panah ke atas) di bagian bawah layar.</li>
-            <li>Geser menu ke bawah lalu pilih <strong>Add to Home Screen</strong> (<em>Tambahkan ke Layar Utama</em>).</li>
-            <li>Ketuk <strong>Add / Tambah</strong> di pojok kanan atas. Ikon <strong>SAKU FABRIKASI</strong> langsung muncul di layar utama!</li>
+            <li>Buka link ini langsung di browser <strong>Safari</strong> (bukan dari dalam WhatsApp).</li>
+            <li>Ketuk tombol <strong>Share</strong> (kotak dengan panah ke atas) di bagian bawah layar.</li>
+            <li>Geser ke bawah lalu pilih <strong>Add to Home Screen</strong> (<em>Tambahkan ke Layar Utama</em>).</li>
+            <li>Ketuk <strong>Add / Tambah</strong>. Ikon <strong>SAKU FABRIKASI</strong> langsung muncul di layar utama!</li>
           </ol>
         </div>
       ` : `
         <div class="swal-glass-card">
           <strong>Cara Pasang di HP Android (Google Chrome):</strong>
           <ol class="swal-step-list">
-            <li>Pastikan tautan dibuka di <strong>Google Chrome</strong> (jika dari WhatsApp, klik titik tiga → <em>Buka di Chrome</em>).</li>
+            <li>Buka tautan di <strong>Google Chrome</strong> (jika dari WhatsApp, klik titik tiga → <em>Buka di Chrome</em>).</li>
             <li>Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome.</li>
-            <li>Pilih <strong>Add to Home screen</strong> atau <strong>Install app</strong> (<em>Instal aplikasi</em>).</li>
+            <li>Pilih <strong>Add to Home screen</strong> atau <strong>Install app</strong>.</li>
             <li>Ketuk <strong>Install / Tambahkan</strong>. Ikon <strong>SAKU FABRIKASI</strong> akan muncul di layar utama HP!</li>
           </ol>
         </div>
@@ -1512,7 +2204,7 @@
     }
 
     // =========================================================================
-    // 5. ANTREAN LOG & API POST
+    // 6. API POST, ANTREAN LOG, & AUTO-SYNC
     // =========================================================================
     async function apiPost(payload) {
       const res = await fetch(API_URL, {
@@ -1533,16 +2225,12 @@
       const queue = JSON.parse(localStorage.getItem(LOG_QUEUE_KEY) || '[]');
       queue.push({
         waktu: nowWitaString(),
-        nik: u.nik,
-        nama: u.nama,
-        jabatan: u.jabatan,
-        company: u.company,
-        rules: u.rules,
-        aksi,
-        detail,
+        nik: u.nik, nama: u.nama, jabatan: u.jabatan, company: u.company, rules: u.rules,
+        aksi, detail,
         mode: navigator.onLine ? 'ONLINE' : 'OFFLINE_SYNCED'
       });
       localStorage.setItem(LOG_QUEUE_KEY, JSON.stringify(queue));
+      updatePendingLogUI();
       if (navigator.onLine) flushActivityLogs();
     }
 
@@ -1553,13 +2241,20 @@
 
       try {
         const res = await apiPost({ action: 'logBatch', logs: queue });
-        if (res.ok) localStorage.removeItem(LOG_QUEUE_KEY);
+        if (res.ok) {
+          localStorage.removeItem(LOG_QUEUE_KEY);
+          updatePendingLogUI();
+        }
       } catch (e) {}
     }
 
-    // =========================================================================
-    // 6. AUTO-SYNC TOGGLE & TRIGGER
-    // =========================================================================
+    function updatePendingLogUI() {
+      const el = document.getElementById('dashPendingLogText');
+      if (!el) return;
+      const queue = JSON.parse(localStorage.getItem(LOG_QUEUE_KEY) || '[]');
+      el.textContent = queue.length > 0 ? `${queue.length} log menunggu sinyal` : 'Log tersinkron';
+    }
+
     function isAutoSyncEnabled() {
       const val = localStorage.getItem(AUTO_SYNC_KEY);
       return val === null ? true : val === 'true';
@@ -1617,6 +2312,11 @@
 
       const nik = document.getElementById('nikInput').value.trim();
       const password = document.getElementById('pwdInput').value.trim();
+      const remember = document.getElementById('rememberNikCheck').checked;
+
+      if (remember) localStorage.setItem(REMEMBER_NIK_KEY, nik);
+      else localStorage.removeItem(REMEMBER_NIK_KEY);
+
       showLoading3D('Memverifikasi Akun', 'Mengecek NIK & hak akses pada database...');
 
       try {
@@ -1662,6 +2362,7 @@
       if (periodicTimer) clearInterval(periodicTimer);
       localStorage.removeItem(SESSION_KEY);
       currentSession = null;
+      activeCategory = null;
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('pwdInput').value = '';
@@ -1676,10 +2377,15 @@
       document.getElementById('userRoleBadge').textContent = u.rules;
       document.getElementById('btnAdminTop').classList.toggle('hidden', u.rules !== 'ADMINISTRATOR');
 
+      activeCategory = null;
+      document.getElementById('homeMainSection').classList.remove('hidden');
+      document.getElementById('categoryListSection').classList.add('hidden');
+
       updateInstallUI();
       updateNetworkUI();
       updateAutoSyncPillUI();
       updateLastSyncUI();
+      updatePendingLogUI();
       await loadLocalData();
       flushActivityLogs();
 
@@ -1690,9 +2396,7 @@
 
       if (isFreshLogin && !isAppInstalled() && !localStorage.getItem(INSTALL_ASKED_KEY)) {
         localStorage.setItem(INSTALL_ASKED_KEY, '1');
-        setTimeout(() => {
-          if (!isSyncing) showInstallGuide();
-        }, 1200);
+        setTimeout(() => { if (!isSyncing) showInstallGuide(); }, 1200);
       }
 
       if (navigator.onLine) {
@@ -1705,7 +2409,7 @@
     }
 
     // =========================================================================
-    // 8. RENDER FOLDER & DAFTAR PDF (INSTAN DARI METADATA RINGAN)
+    // 8. RENDER GRID KATEGORI 3D, DASHBOARD, & HALAMAN LIST KATEGORI
     // =========================================================================
     async function loadLocalData() {
       localFolders = await dbGetAll('folders');
@@ -1715,118 +2419,227 @@
         a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
       );
 
-      if (activeTab !== 'ALL' && !localFolders.some((f) => f.idKategori === activeTab)) {
-        activeTab = 'ALL';
+      if (activeCategory && activeCategory !== 'ALL' && !localFolders.some((f) => f.idKategori === activeCategory)) {
+        backToDashboard();
+      } else {
+        refreshAllViews();
       }
-
-      renderTabs();
-      renderFiles();
     }
 
-    function selectTab(idKategori) {
-      activeTab = idKategori;
-      renderTabs();
-      renderFiles();
+    function refreshAllViews() {
+      renderCategoryGrid();
+      renderDashboard();
+      if (activeCategory !== null) {
+        renderCategoryDetail();
+      }
+      const gKw = document.getElementById('globalSearchInput').value.trim();
+      if (gKw) renderGlobalSearchResults(gKw);
     }
 
-    function renderTabs() {
-      const container = document.getElementById('folderTabs');
-      const btnSyncTab = document.getElementById('btnSyncTab');
-      const bottomActions = document.getElementById('bottomActions');
+    function renderCategoryGrid() {
+      const grid = document.getElementById('categoryGrid');
+      const newBadges = getNewBadgesMap();
 
-      btnSyncTab.classList.toggle('hidden', activeTab === 'ALL');
-      bottomActions.classList.toggle('single', activeTab === 'ALL');
+      const statsByCat = {};
+      let totalNewAll = 0;
 
-      const countByCat = {};
       localFiles.forEach((f) => {
-        countByCat[f.idKategori] = (countByCat[f.idKategori] || 0) + 1;
+        if (!statsByCat[f.idKategori]) {
+          statsByCat[f.idKategori] = { count: 0, bytes: 0, newCount: 0 };
+        }
+        statsByCat[f.idKategori].count++;
+        statsByCat[f.idKategori].bytes += (f.size || 0);
+        if (newBadges[f.cacheKey]) {
+          statsByCat[f.idKategori].newCount++;
+          totalNewAll++;
+        }
       });
 
-      let html = `
-        <button class="cat-pill ${activeTab === 'ALL' ? 'active' : ''}" onclick="selectTab('ALL')">
-          SEMUA <span class="cat-count">${localFiles.length}</span>
-        </button>
-      `;
+      const totalBytesAll = localFiles.reduce((s, f) => s + (f.size || 0), 0);
+      document.getElementById('categoryCountLabel').textContent = `${localFolders.length} Kategori`;
 
+      let cardsHtml = '';
+
+      // Kotak Persegi Empat untuk setiap kategori folder Drive
       localFolders.forEach((folder) => {
-        const cnt = countByCat[folder.idKategori] || 0;
-        html += `
-          <button class="cat-pill ${activeTab === folder.idKategori ? 'active' : ''}" onclick="selectTab('${folder.idKategori}')">
-            ${escapeHtml(folder.nama)} <span class="cat-count">${cnt}</span>
+        const st = statsByCat[folder.idKategori] || { count: 0, bytes: 0, newCount: 0 };
+        const vis = getCategoryVisual(folder.nama, false);
+
+        cardsHtml += `
+          <button type="button" class="cat-square-card" onclick="openCategoryView('${folder.idKategori}')">
+            ${st.newCount > 0 ? `<span class="cat-new-dot">+${st.newCount} BARU</span>` : ''}
+            <div class="cat-card-top">
+              <div class="cat-3d-badge" style="background:${vis.bg};">${vis.svg}</div>
+              ${st.newCount === 0 ? `<span class="cat-count-pill">${st.count}</span>` : ''}
+            </div>
+            <div>
+              <div class="cat-card-name">${escapeHtml(folder.nama)}</div>
+              <div class="cat-card-meta">
+                <span>${st.count} PDF • ${formatSize(st.bytes)}</span>
+                <span class="cat-arrow">→</span>
+              </div>
+            </div>
           </button>
         `;
       });
 
-      container.innerHTML = html;
+      // Kotak Persegi Empat "SEMUA DOKUMEN"
+      const allVis = getCategoryVisual('SEMUA DOKUMEN', true);
+      cardsHtml += `
+        <button type="button" class="cat-square-card" onclick="openCategoryView('ALL')">
+          ${totalNewAll > 0 ? `<span class="cat-new-dot">+${totalNewAll} BARU</span>` : ''}
+          <div class="cat-card-top">
+            <div class="cat-3d-badge" style="background:${allVis.bg};">${allVis.svg}</div>
+            ${totalNewAll === 0 ? `<span class="cat-count-pill">${localFiles.length}</span>` : ''}
+          </div>
+          <div>
+            <div class="cat-card-name">SEMUA DOKUMEN</div>
+            <div class="cat-card-meta">
+              <span>${localFiles.length} PDF • ${formatSize(totalBytesAll)}</span>
+              <span class="cat-arrow">→</span>
+            </div>
+          </div>
+        </button>
+      `;
+
+      grid.innerHTML = cardsHtml;
     }
 
-    let searchDebounce = null;
-    function handleSearchInput() {
-      const val = document.getElementById('searchInput').value;
-      document.getElementById('searchClear').classList.toggle('show', val.length > 0);
-      clearTimeout(searchDebounce);
-      searchDebounce = setTimeout(renderFiles, 80);
-    }
-
-    function clearSearch() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('searchClear').classList.remove('show');
-      renderFiles();
-    }
-
-    function renderFiles() {
-      const container = document.getElementById('fileList');
-      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+    function renderDashboard() {
+      const totalFiles = localFiles.length;
+      const totalFolders = localFolders.length;
+      const totalBytes = localFiles.reduce((s, f) => s + (f.size || 0), 0);
       const newBadges = getNewBadgesMap();
+      const newCount = localFiles.filter((f) => newBadges[f.cacheKey]).length;
 
-      const inTab = activeTab === 'ALL'
-        ? localFiles
-        : localFiles.filter((f) => f.idKategori === activeTab);
+      document.getElementById('kpiTotalFiles').textContent = totalFiles;
+      document.getElementById('kpiTotalFolders').textContent = totalFolders;
+      document.getElementById('kpiTotalSize').textContent = formatSize(totalBytes);
+      document.getElementById('dashNewSummary').textContent =
+        newCount > 0 ? `${newCount} file baru belum dibaca` : 'Semua terpantau';
 
-      const filtered = inTab.filter((f) =>
-        f.name.toLowerCase().includes(keyword) ||
-        (f.folderName || '').toLowerCase().includes(keyword)
+      const statusEl = document.getElementById('dashSyncStatusText');
+      if (totalFiles === 0) {
+        statusEl.textContent = 'Belum ada PDF — tekan tombol sinkron di bawah';
+      } else {
+        statusEl.textContent = navigator.onLine
+          ? 'Online • Auto-Sync memantau Drive'
+          : 'Offline • Seluruh PDF siap dibaca';
+      }
+
+      // Distribusi bar chart per kategori
+      const barsContainer = document.getElementById('dashCategoryBars');
+      if (localFolders.length === 0) {
+        barsContainer.innerHTML = '<div style="font-size:0.76rem;color:var(--ink-muted);text-align:center;padding:8px 0;">Belum ada kategori tersinkronisasi.</div>';
+        return;
+      }
+
+      const countByCat = {};
+      localFiles.forEach((f) => { countByCat[f.idKategori] = (countByCat[f.idKategori] || 0) + 1; });
+      const maxCount = Math.max(1, ...localFolders.map((f) => countByCat[f.idKategori] || 0));
+
+      barsContainer.innerHTML = localFolders.map((folder) => {
+        const cnt = countByCat[folder.idKategori] || 0;
+        const pct = Math.round((cnt / maxCount) * 100);
+        return `
+          <div class="chart-row" onclick="openCategoryView('${folder.idKategori}')">
+            <div class="chart-row-head">
+              <span>${escapeHtml(folder.nama)}</span>
+              <span>${cnt} PDF</span>
+            </div>
+            <div class="chart-bar-bg">
+              <div class="chart-bar-fill" style="width:${cnt > 0 ? Math.max(pct, 6) : 0}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // === BUKA LIST DI DALAM KOTAK KATEGORI ===
+    function openCategoryView(idKategori) {
+      activeCategory = idKategori;
+      document.getElementById('catSearchInput').value = '';
+      document.getElementById('catSearchClear').classList.remove('show');
+
+      document.getElementById('homeMainSection').classList.add('hidden');
+      document.getElementById('categoryListSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      renderCategoryDetail();
+    }
+
+    function backToDashboard() {
+      activeCategory = null;
+      document.getElementById('categoryListSection').classList.add('hidden');
+      document.getElementById('homeMainSection').classList.remove('hidden');
+      refreshAllViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCategoryDetail() {
+      const isAll = activeCategory === 'ALL';
+      const folderObj = localFolders.find((f) => f.idKategori === activeCategory);
+      const titleName = isAll ? 'SEMUA DOKUMEN' : (folderObj ? folderObj.nama : 'Kategori');
+      const vis = getCategoryVisual(titleName, isAll);
+
+      const iconSlot = document.getElementById('catDetailIconSlot');
+      iconSlot.style.background = vis.bg;
+      iconSlot.innerHTML = vis.svg;
+
+      document.getElementById('catDetailTitle').textContent = titleName;
+      document.getElementById('btnSyncActive').textContent = isAll ? 'Sync Semua' : 'Sync Folder';
+
+      const inCat = isAll ? localFiles : localFiles.filter((f) => f.idKategori === activeCategory);
+      const totalBytes = inCat.reduce((s, f) => s + (f.size || 0), 0);
+      document.getElementById('catDetailStats').textContent = `${inCat.length} PDF Offline • ${formatSize(totalBytes)}`;
+
+      const kw = document.getElementById('catSearchInput').value.trim().toLowerCase();
+      const filtered = inCat.filter((f) =>
+        f.name.toLowerCase().includes(kw) || (f.folderName || '').toLowerCase().includes(kw)
       );
 
-      const totalBytes = inTab.reduce((sum, f) => sum + (f.size || 0), 0);
-      document.getElementById('statsText').textContent =
-        `${inTab.length} PDF offline (${formatSize(totalBytes)})`;
+      renderFileCardsInto('catFileList', filtered, isAll, kw, inCat.length === 0);
+    }
 
-      if (localFiles.length === 0) {
+    function renderFileCardsInto(containerId, list, showFolderTag, keyword, isEmptyFolder) {
+      const container = document.getElementById(containerId);
+      const newBadges = getNewBadgesMap();
+
+      if (isEmptyFolder) {
         container.innerHTML = `
-          <div class="empty-clay">
-            <strong>Belum ada dokumen PDF tersimpan di HP.</strong><br>
-            Tekan <strong>Sync Semua</strong> di bawah saat ada sinyal untuk mengunduh semua dokumen.
+          <div class="empty-card">
+            <strong>Belum ada dokumen PDF di folder ini.</strong><br>
+            Tekan tombol <strong>Sync</strong> di atas saat sinyal aktif untuk menarik dokumen dari Google Drive.
           </div>
         `;
         return;
       }
 
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-clay">Tidak ditemukan file PDF${keyword ? ' untuk "' + escapeHtml(keyword) + '"' : ' pada kategori ini'}.</div>`;
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-card">Tidak ditemukan dokumen untuk kata kunci "<strong>${escapeHtml(keyword)}</strong>".</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map((f) => {
+      container.innerHTML = list.map((f) => {
         const isNew = Boolean(newBadges[f.cacheKey]);
         return `
-          <div class="file-pill" onclick="openPdf('${f.cacheKey}')">
-            <div class="status-squircle ${isNew ? 'is-new' : ''}" title="${isNew ? 'Pembaruan Baru' : 'Siap Offline'}">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <div class="file-card" onclick="openPdf('${f.cacheKey}')">
+            <div class="pdf-squircle ${isNew ? 'is-new' : ''}">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <div class="file-body">
+            <div class="file-info">
               <div class="file-name">${escapeHtml(f.name)}</div>
               <div class="file-meta">
                 ${isNew ? '<span class="new-badge">BARU</span>' : ''}
-                ${activeTab === 'ALL' ? `<span class="folder-mini-tag">${escapeHtml(f.folderName)}</span>` : ''}
+                ${showFolderTag ? `<span class="folder-mini-tag">${escapeHtml(f.folderName)}</span>` : ''}
                 <span>${formatSize(f.size)}</span>
                 <span>• Offline</span>
               </div>
             </div>
-            <div class="open-circle" title="Buka PDF">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <div class="open-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </div>
@@ -1835,8 +2648,57 @@
       }).join('');
     }
 
+    // === PENCARIAN GLOBAL & PENCARIAN KATEGORI ===
+    let gSearchTimer = null;
+    function handleGlobalSearch() {
+      const val = document.getElementById('globalSearchInput').value;
+      document.getElementById('globalSearchClear').classList.toggle('show', val.length > 0);
+      clearTimeout(gSearchTimer);
+      gSearchTimer = setTimeout(() => {
+        const kw = val.trim();
+        if (!kw) {
+          document.getElementById('globalSearchSection').classList.add('hidden');
+          document.getElementById('homeDashboardContent').classList.remove('hidden');
+        } else {
+          document.getElementById('homeDashboardContent').classList.add('hidden');
+          document.getElementById('globalSearchSection').classList.remove('hidden');
+          renderGlobalSearchResults(kw);
+        }
+      }, 80);
+    }
+
+    function renderGlobalSearchResults(keyword) {
+      const lower = keyword.toLowerCase();
+      const matched = localFiles.filter((f) =>
+        f.name.toLowerCase().includes(lower) || (f.folderName || '').toLowerCase().includes(lower)
+      );
+      document.getElementById('globalSearchCount').textContent = `${matched.length} file ditemukan`;
+      renderFileCardsInto('globalSearchList', matched, true, keyword, false);
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchClear').classList.remove('show');
+      document.getElementById('globalSearchSection').classList.add('hidden');
+      document.getElementById('homeDashboardContent').classList.remove('hidden');
+    }
+
+    let cSearchTimer = null;
+    function handleCatSearch() {
+      const val = document.getElementById('catSearchInput').value;
+      document.getElementById('catSearchClear').classList.toggle('show', val.length > 0);
+      clearTimeout(cSearchTimer);
+      cSearchTimer = setTimeout(renderCategoryDetail, 80);
+    }
+
+    function clearCatSearch() {
+      document.getElementById('catSearchInput').value = '';
+      document.getElementById('catSearchClear').classList.remove('show');
+      renderCategoryDetail();
+    }
+
     // =========================================================================
-    // 9. MESIN SINKRONISASI PARALEL + PROGRES BYTE AKURAT + ERROR RECOVERY
+    // 9. SMART SYNC PARALEL + PROGRES AKURAT + HEMAT KUOTA (0 KB RE-DOWNLOAD)
     // =========================================================================
     function openSyncSwalModal() {
       if (!window.Swal) return;
@@ -1846,10 +2708,10 @@
         title: 'Menyinkronkan Drive',
         html: `
           <div class="swal-glass-card">
-            <div id="swSyncStatus" style="font-size:0.8rem;font-weight:800;color:#0f172a;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <div id="swSyncStatus" style="font-size:0.8rem;font-weight:800;color:var(--ink);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
               Memeriksa daftar file terbaru...
             </div>
-            <div class="progress-track" style="height:12px;">
+            <div class="progress-track" style="height:11px;">
               <div id="swSyncBar" class="progress-fill" style="width:4%;"></div>
             </div>
             <div class="swal-sync-metrics">
@@ -1995,10 +2857,8 @@
           clearTimeout(timerId);
           signal.removeEventListener('abort', onParentAbort);
           lastError = err;
-
           if (signal.aborted) throw err;
           onByteProgress(0);
-
           if (attempt <= MAX_FILE_RETRIES) {
             await new Promise((r) => setTimeout(r, 900 * attempt));
           }
@@ -2035,12 +2895,12 @@
       updateAutoSyncPillUI();
 
       const btnAll = document.getElementById('btnSyncAll');
-      const btnTab = document.getElementById('btnSyncTab');
+      const btnAct = document.getElementById('btnSyncActive');
       const pBox   = document.getElementById('progressBox');
-      btnAll.disabled = true;
-      btnTab.disabled = true;
+      if (btnAll) btnAll.disabled = true;
+      if (btnAct) btnAct.disabled = true;
 
-      const targetId = (scope === 'ACTIVE' && activeTab !== 'ALL') ? activeTab : '';
+      const targetId = (scope === 'ACTIVE' && activeCategory && activeCategory !== 'ALL') ? activeCategory : '';
       const hadFilesBefore = localFiles.length > 0;
 
       syncTracker = {
@@ -2085,6 +2945,7 @@
         const localMap = new Map(scopedLocal.map((f) => [f.cacheKey, f]));
         const remoteKeySet = new Set(remoteFiles.map((f) => f.cacheKey));
 
+        // 1. Bersihkan file lokal yang sudah dihapus dari Drive
         let deleted = 0;
         for (const lf of scopedLocal) {
           if (!remoteKeySet.has(lf.cacheKey)) {
@@ -2093,20 +2954,35 @@
           }
         }
 
+        // 2. Smart Diff Hemat Kuota: File yang tidak berubah TIDAK diunduh ulang
         const toDownload = [];
         const newlyAddedList = [];
         const updatedList = [];
+        const metaOnlyUpdates = [];
 
         remoteFiles.forEach((rf) => {
           const lf = localMap.get(rf.cacheKey);
           if (!lf) {
             toDownload.push(rf);
             newlyAddedList.push(rf);
-          } else if (lf.updated !== rf.updated || lf.name !== rf.name || lf.folderName !== rf.folderName) {
+          } else if (lf.updated !== rf.updated || lf.size !== rf.size) {
             toDownload.push(rf);
             updatedList.push(rf);
+          } else if (lf.name !== rf.name || lf.folderName !== rf.folderName) {
+            metaOnlyUpdates.push({ ...lf, name: rf.name, folderName: rf.folderName });
           }
         });
+
+        if (metaOnlyUpdates.length > 0) {
+          const db = await openDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction('pdf_meta', 'readwrite');
+            const st = tx.objectStore('pdf_meta');
+            metaOnlyUpdates.forEach((m) => st.put(m));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        }
 
         syncTracker.totalCount = toDownload.length;
         syncTracker.totalBytes = toDownload.reduce((sum, f) => sum + (f.size || 0), 0);
@@ -2118,6 +2994,7 @@
           refreshSyncProgressUI();
         }
 
+        // 3. Unduh Paralel (3 worker sekaligus)
         let downloaded = 0;
         const failedItems = [];
         const succeededKeys = [];
@@ -2236,7 +3113,7 @@
               html: `
                 <div class="swal-glass-card" style="text-align:center;">
                   <strong>${downloaded} dokumen PDF</strong> berhasil disimpan ke memori HP (${formatSize(syncTracker.totalBytes)}).<br>
-                  <span style="font-size:0.78rem;color:#475569;">Semua file kini dapat dibuka cepat tanpa internet.</span>
+                  <span style="font-size:0.78rem;color:var(--ink-soft);">Semua file kini dapat dibuka cepat tanpa internet.</span>
                 </div>
               `,
               confirmButtonText: 'Siap Digunakan'
@@ -2266,8 +3143,8 @@
       } finally {
         isSyncing = false;
         syncAbortController = null;
-        btnAll.disabled = false;
-        btnTab.disabled = false;
+        if (btnAll) btnAll.disabled = false;
+        if (btnAct) btnAct.disabled = false;
         updateAutoSyncPillUI();
         setTimeout(() => pBox.classList.remove('show'), 700);
       }
@@ -2282,7 +3159,7 @@
       `).join('');
 
       const moreNote = changedFiles.length > 8
-        ? `<div style="font-size:0.74rem;color:#475569;text-align:center;margin-top:6px;">+ ${changedFiles.length - 8} dokumen lainnya...</div>`
+        ? `<div style="font-size:0.74rem;color:var(--ink-soft);text-align:center;margin-top:6px;">+ ${changedFiles.length - 8} dokumen lainnya...</div>`
         : '';
 
       await swal3D({
@@ -2290,17 +3167,17 @@
         title: 'Pembaruan Dokumen Baru!',
         html: `
           <div class="swal-glass-card">
-            <div style="font-size:0.8rem;font-weight:700;color:#0f172a;">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--ink);">
               Admin baru saja memperbarui dokumen:
-              ${newCount > 0 ? `<span style="color:#16a34a;">+${newCount} Baru</span>` : ''}
-              ${updCount > 0 ? `<span style="color:#2563eb;margin-left:4px;">${updCount} Diperbarui</span>` : ''}
-              ${delCount > 0 ? `<span style="color:#dc2626;margin-left:4px;">${delCount} Dihapus</span>` : ''}
+              ${newCount > 0 ? `<span style="color:#10b981;">+${newCount} Baru</span>` : ''}
+              ${updCount > 0 ? `<span style="color:#2962ff;margin-left:4px;">${updCount} Diperbarui</span>` : ''}
+              ${delCount > 0 ? `<span style="color:#ef4456;margin-left:4px;">${delCount} Dihapus</span>` : ''}
             </div>
             <div class="swal-list-scroll">${previewItems}</div>
             ${moreNote}
           </div>
-          <div style="font-size:0.74rem;color:#475569;margin-top:8px;">
-            Semua file baru otomatis ditandai lencana <strong>BARU</strong> &amp; siap dibuka offline.
+          <div style="font-size:0.74rem;color:var(--ink-soft);margin-top:8px;">
+            File baru ditandai lencana <strong>BARU</strong> pada kotak kategori &amp; siap dibuka offline.
           </div>
         `,
         confirmButtonText: 'Lihat Dokumen'
@@ -2314,7 +3191,7 @@
             <div class="swal-list-item">
               <div style="min-width:0;">
                 <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(fi.name)}</div>
-                <div style="font-size:0.68rem;color:#dc2626;font-weight:600;">${escapeHtml(fi.reason)}</div>
+                <div style="font-size:0.68rem;color:#ef4456;font-weight:600;">${escapeHtml(fi.reason)}</div>
               </div>
             </div>
           `).join('')}
@@ -2326,14 +3203,14 @@
         title: title,
         html: `
           <div class="swal-glass-card">
-            ${errorMessage ? `<div style="font-size:0.8rem;font-weight:700;color:#b91c1c;margin-bottom:8px;">${escapeHtml(errorMessage)}</div>` : ''}
-            <div style="font-size:0.78rem;font-weight:700;color:#0f172a;">
-              Berhasil tersimpan: <span style="color:#16a34a;">${downloaded} file</span>
-              ${remaining > 0 ? ` • Belum terunduh: <span style="color:#dc2626;">${remaining} file</span>` : ''}
+            ${errorMessage ? `<div style="font-size:0.8rem;font-weight:700;color:#ef4456;margin-bottom:8px;">${escapeHtml(errorMessage)}</div>` : ''}
+            <div style="font-size:0.78rem;font-weight:700;color:var(--ink);">
+              Berhasil tersimpan: <span style="color:#10b981;">${downloaded} file</span>
+              ${remaining > 0 ? ` • Belum terunduh: <span style="color:#ef4456;">${remaining} file</span>` : ''}
             </div>
             ${failedHtml}
-            <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(100,116,139,0.2);">
-              <strong style="font-size:0.76rem;">Bantuan Mengatasi Gagal Sync:</strong>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border-subtle);">
+              <strong style="font-size:0.76rem;color:var(--ink);">Bantuan Mengatasi Gagal Sync:</strong>
               <ul class="swal-step-list" style="font-size:0.74rem;">
                 <li>File yang sudah berhasil <strong>tidak perlu diunduh ulang</strong>. Klik <strong>Lanjutkan (Resume)</strong> untuk meneruskan sisa file saja.</li>
                 <li>Pastikan sinyal Wi-Fi/seluler stabil &amp; layar HP tidak terkunci saat unduhan besar.</li>
@@ -2374,7 +3251,7 @@
 
     async function loadAdminFolders() {
       const container = document.getElementById('adminFolderList');
-      container.innerHTML = '<div class="empty-clay">Memuat daftar folder dari Spreadsheet...</div>';
+      container.innerHTML = '<div class="empty-card">Memuat daftar folder dari Spreadsheet...</div>';
 
       try {
         const res = await apiPost({
@@ -2386,7 +3263,7 @@
 
         adminFoldersCache = res.folders || [];
         if (adminFoldersCache.length === 0) {
-          container.innerHTML = '<div class="empty-clay">Belum ada folder terdaftar.</div>';
+          container.innerHTML = '<div class="empty-card">Belum ada folder terdaftar.</div>';
           return;
         }
 
@@ -2395,18 +3272,18 @@
             <div style="min-width:0;">
               <div class="fm-name">
                 ${escapeHtml(f.nama)}
-                ${f.status !== 'AKTIF' ? '<span style="color:#f25c66;font-size:0.7rem;">(NONAKTIF)</span>' : ''}
+                ${f.status !== 'AKTIF' ? '<span style="color:#ef4456;font-size:0.7rem;">(NONAKTIF)</span>' : ''}
               </div>
               <div class="fm-id">ID: ${escapeHtml(f.folderId)}</div>
             </div>
             <div class="fm-actions">
-              <button class="clay-pill clay-pill-blue fm-btn" onclick="startEditFolderById('${f.idKategori}')">Edit</button>
-              <button class="clay-pill clay-pill-coral fm-btn" onclick="deleteAdminFolder('${f.idKategori}')">Hapus</button>
+              <button class="btn-3d btn-3d-primary fm-btn" onclick="startEditFolderById('${f.idKategori}')">Edit</button>
+              <button class="btn-3d btn-3d-coral fm-btn" onclick="deleteAdminFolder('${f.idKategori}')">Hapus</button>
             </div>
           </div>
         `).join('');
       } catch (err) {
-        container.innerHTML = `<div class="empty-clay" style="color:#dc2626;">Gagal memuat: ${escapeHtml(err.message)}</div>`;
+        container.innerHTML = `<div class="empty-card" style="color:#ef4456;">Gagal memuat: ${escapeHtml(err.message)}</div>`;
       }
     }
 
@@ -2504,7 +3381,7 @@
     }
 
     // =========================================================================
-    // 11. PDF VIEWER OFFLINE CEPAT (LAZY RENDER INTERSECTION OBSERVER)
+    // 11. PDF VIEWER OFFLINE CEPAT (LAZY RENDER)
     // =========================================================================
     let activePdfDoc = null;
     let currentZoom = 1.0;
@@ -2556,10 +3433,7 @@
 
     async function setupLazyPdfPages() {
       if (!activePdfDoc) return;
-      if (pageObserver) {
-        pageObserver.disconnect();
-        pageObserver = null;
-      }
+      if (pageObserver) { pageObserver.disconnect(); pageObserver = null; }
 
       const body = document.getElementById('viewerBody');
       body.innerHTML = '';
@@ -2626,7 +3500,6 @@
             }
           });
         }, { root: body, rootMargin: '350px 0px' });
-
         slots.forEach((s) => pageObserver.observe(s));
       } else {
         for (const s of slots) await renderSingleSlot(s);
@@ -2644,16 +3517,10 @@
     }
 
     function closeViewer() {
-      if (pageObserver) {
-        pageObserver.disconnect();
-        pageObserver = null;
-      }
+      if (pageObserver) { pageObserver.disconnect(); pageObserver = null; }
       document.getElementById('viewerModal').classList.remove('open');
       document.getElementById('viewerBody').innerHTML = '';
-      if (activePdfDoc) {
-        activePdfDoc.destroy();
-        activePdfDoc = null;
-      }
+      if (activePdfDoc) { activePdfDoc.destroy(); activePdfDoc = null; }
     }
 
     // =========================================================================
@@ -2662,15 +3529,16 @@
     function updateNetworkUI() {
       const dot = document.getElementById('netDot');
       const txt = document.getElementById('netText');
-      if (!dot || !txt) return;
-
-      if (navigator.onLine) {
-        dot.className = 'dot dot-online';
-        txt.textContent = 'Online';
-      } else {
-        dot.className = 'dot dot-offline';
-        txt.textContent = 'Offline';
+      if (dot && txt) {
+        if (navigator.onLine) {
+          dot.className = 'dot dot-online';
+          txt.textContent = 'Online';
+        } else {
+          dot.className = 'dot dot-offline';
+          txt.textContent = 'Offline';
+        }
       }
+      renderDashboard();
     }
 
     function updateLastSyncUI() {
@@ -2730,7 +3598,12 @@
     }
 
     (function boot() {
+      applyTheme(localStorage.getItem(THEME_KEY) || 'light');
       updateInstallUI();
+
+      const savedNik = localStorage.getItem(REMEMBER_NIK_KEY);
+      if (savedNik) document.getElementById('nikInput').value = savedNik;
+
       const saved = localStorage.getItem(SESSION_KEY);
       if (saved) {
         try {

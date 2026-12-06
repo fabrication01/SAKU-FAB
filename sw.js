@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saku-fabrikasi-pwa-v8';
+const CACHE_NAME = 'saku-fabrikasi-pwa-v9';
 
 const APP_SHELL = [
   './',

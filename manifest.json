@@ -1,11 +1,11 @@
 {
-  "name": "IKK Schedule Offline",
-  "short_name": "IKK Schedule",
-  "description": "Viewer PDF Jadwal IKK Fabrikasi (Bisa Diakses Offline)",
+  "name": "SAKU FABRIKASI",
+  "short_name": "Saku Fabrikasi",
+  "description": "SAKU FABRIKASI — Akses Offline IKK, SOP, & IK Section Fabrikasi",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f1f5f9",
-  "theme_color": "#0f172a",
+  "background_color": "#b5e2ff",
+  "theme_color": "#96d4ff",
   "icons": [
     {
       "src": "./icon.svg",

@@ -2273,18 +2273,74 @@
       syncDrive('ALL', { silent: true, triggerReason: reason });
     }
 
+// =========================================================================
+    // 7. LOGIN & SESSION (MENDUKUNG LOGIN OFFLINE UNTUK USER TERDAFTAR)
     // =========================================================================
-    // 7. LOGIN & SESSION
-    // =========================================================================
+    const OFFLINE_ACCOUNTS_KEY = 'saku_fab_offline_accounts_v1';
+
+    function encodeCred(str) {
+      const bytes = new TextEncoder().encode(String(str || ''));
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function getOfflineAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(OFFLINE_ACCOUNTS_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveOfflineAccount(user, password) {
+      if (!user || !user.nik || !password) return;
+      const accounts = getOfflineAccounts();
+      accounts[String(user.nik).trim()] = {
+        user,
+        pwd: encodeCred(password),
+        savedAt: Date.now()
+      };
+      localStorage.setItem(OFFLINE_ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    async function tryOfflineLogin(nik, password) {
+      const accounts = getOfflineAccounts();
+      const savedAcc = accounts[String(nik).trim()];
+
+      // 1. Cek apakah akun ini pernah login sebelumnya di HP ini
+      if (!savedAcc) {
+        return {
+          ok: false,
+          title: 'Belum Pernah Login di HP Ini',
+          text: 'Akun dengan NIK tersebut belum tersimpan di perangkat ini. Login pertama kali memerlukan koneksi internet.'
+        };
+      }
+
+      // 2. Cek kecocokan password
+      if (savedAcc.pwd !== encodeCred(password)) {
+        return {
+          ok: false,
+          title: 'Password Salah',
+          text: 'Password tidak cocok dengan data login terakhir Anda di perangkat ini.'
+        };
+      }
+
+      // 3. Cek apakah file PDF sudah pernah diunduh ke memori HP
+      const cachedFiles = await dbGetAll('pdf_meta');
+      if (!cachedFiles || cachedFiles.length === 0) {
+        return {
+          ok: false,
+          title: 'Dokumen Belum Diunduh',
+          text: 'Akun dikenali, tetapi belum ada file PDF yang tersimpan offline di HP ini. Hubungkan ke internet terlebih dahulu untuk mengunduh dokumen.'
+        };
+      }
+
+      return { ok: true, user: savedAcc.user };
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
-      if (!navigator.onLine) {
-        return swal3D({
-          icon: 'warning',
-          title: 'Tidak Ada Internet',
-          text: 'Login pertama kali memerlukan koneksi internet untuk memeriksa NIK & Password Anda.'
-        });
-      }
 
       const nik = document.getElementById('nikInput').value.trim();
       const password = document.getElementById('pwdInput').value.trim();
@@ -2293,6 +2349,23 @@
       if (remember) localStorage.setItem(REMEMBER_NIK_KEY, nik);
       else localStorage.removeItem(REMEMBER_NIK_KEY);
 
+      // === JALUR 1: MODE OFFLINE (TANPA INTERNET) ===
+      if (!navigator.onLine) {
+        const check = await tryOfflineLogin(nik, password);
+        if (!check.ok) {
+          return swal3D({ icon: 'warning', title: check.title, text: check.text });
+        }
+
+        currentSession = { user: check.user, password };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        queueActivityLog('LOGIN_OFFLINE', 'Masuk aplikasi tanpa internet');
+
+        await enterApp(false);
+        toast3D('success', 'Mode Offline — Selamat datang, ' + check.user.nama);
+        return;
+      }
+
+      // === JALUR 2: MODE ONLINE (VERIFIKASI KE SPREADSHEET) ===
       showLoading3D('Memverifikasi Akun', 'Mengecek NIK & hak akses pada database...');
 
       try {
@@ -2307,6 +2380,8 @@
           });
         }
 
+        // Simpan akun ke cache lokal agar bisa login ulang saat offline
+        saveOfflineAccount(res.user, password);
         currentSession = { user: res.user, password };
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
         if (Array.isArray(res.folders)) await dbReplaceFolders(res.folders);
@@ -2315,6 +2390,19 @@
         toast3D('success', 'Selamat datang, ' + res.user.nama);
       } catch (err) {
         if (window.Swal) Swal.close();
+
+        // Fallback otomatis jika sinyal putus saat proses login
+        const fallback = await tryOfflineLogin(nik, password);
+        if (fallback.ok) {
+          currentSession = { user: fallback.user, password };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+          queueActivityLog('LOGIN_OFFLINE', 'Masuk offline (sinyal tidak stabil)');
+
+          await enterApp(false);
+          toast3D('info', 'Sinyal terputus — masuk Mode Offline, ' + fallback.user.nama);
+          return;
+        }
+
         swal3D({
           icon: 'error',
           title: 'Gagal Terhubung',
@@ -2327,13 +2415,18 @@
       const res = await swal3D({
         icon: 'question',
         title: 'Keluar dari SAKU FABRIKASI?',
-        text: 'Semua PDF yang sudah diunduh tetap tersimpan aman di HP, namun masuk kembali memerlukan jaringan internet.',
+        text: 'Semua PDF tetap tersimpan di HP. Anda tetap bisa login kembali tanpa internet selama memakai NIK & Password yang sama.',
         showCancelButton: true,
         confirmButtonText: 'Ya, Keluar',
         cancelButtonText: 'Batal',
         customClass: { confirmButton: 'clay-swal-confirm clay-swal-danger' }
       });
       if (!res.isConfirmed) return;
+
+      // Simpan akun aktif ke cache offline sebelum keluar (agar user lama langsung bisa login offline)
+      if (currentSession && currentSession.user && currentSession.password) {
+        saveOfflineAccount(currentSession.user, currentSession.password);
+      }
 
       if (periodicTimer) clearInterval(periodicTimer);
       localStorage.removeItem(SESSION_KEY);

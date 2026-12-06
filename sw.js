@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ikk-offline-app-v1';
+const CACHE_NAME = 'saku-fabrikasi-pwa-v5';
 
 const APP_SHELL = [
   './',
@@ -6,7 +6,8 @@ const APP_SHELL = [
   './manifest.json',
   './icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  'https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,18 +29,16 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
 
-  // Permintaan ke Google Apps Script wajib langsung ke jaringan (tidak di-cache SW)
   if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
     event.respondWith(fetch(event.request));
     return;
   }
 
-  // Untuk file aplikasi & PDF.js: ambil dari cache dulu agar instan saat offline
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((networkRes) => {
-        if (networkRes && networkRes.status === 200) {
+        if (networkRes && (networkRes.status === 200 || networkRes.type === 'opaque')) {
           const clone = networkRes.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }

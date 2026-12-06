@@ -4,8 +4,8 @@
   "description": "SAKU FABRIKASI — Akses Offline IKK, SOP, & IK Section Fabrikasi",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#b5e2ff",
-  "theme_color": "#96d4ff",
+  "background_color": "#eef4ff",
+  "theme_color": "#eef4ff",
   "icons": [
     {
       "src": "./icon.svg",

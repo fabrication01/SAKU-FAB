@@ -1323,15 +1323,43 @@
     .zoom-info { color: #e2e8f0; font-size: 0.8rem; font-weight: 700; min-width: 48px; text-align: center; }
     .page-info { color: #93c5fd; font-size: 0.75rem; font-weight: 700; margin-left: 4px; }
 
+/* === TOMBOL KEMBALI & MENU MERAH BERKEDIP MENCOLOK === */
+    .btn-back-alert {
+      background: linear-gradient(135deg, #ff4b5c 0%, #dc2626 100%) !important;
+      color: #ffffff !important;
+      border: 2px solid rgba(255, 255, 255, 0.9) !important;
+      font-weight: 800 !important;
+      animation: pulseRedBack 1.25s infinite ease-in-out;
+    }
+
+    @keyframes pulseRedBack {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.78), 0 6px 16px rgba(220, 38, 38, 0.45);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 11px rgba(239, 68, 68, 0), 0 8px 22px rgba(220, 38, 38, 0.65);
+      }
+    }
+
+    /* === PDF VIEWER: GESER BEBAS & ZOOM 2 JARI === */
     .viewer-body {
       flex: 1;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
       padding: 14px;
+    }
+
+    .pdf-stage {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       gap: 14px;
+      min-width: 100%;
+      transform-origin: 0 0;
+      will-change: transform;
     }
 
     .pdf-page-slot {
@@ -1346,10 +1374,11 @@
       font-weight: 700;
       overflow: hidden;
       flex-shrink: 0;
+      margin: 0 auto;
     }
 
     .pdf-canvas { display: block; border-radius: 10px; }
-    .viewer-msg { color: #cbd5e1; margin-top: 40px; font-size: 0.88rem; font-weight: 600; }
+    .viewer-msg { color: #cbd5e1; margin-top: 40px; font-size: 0.88rem; font-weight: 600; text-align: center; }
   </style>
 </head>
 <body>
@@ -1641,7 +1670,7 @@
       <div id="categoryListSection" class="hidden">
         <div class="cat-detail-header">
           <div class="cat-detail-top">
-            <button type="button" class="btn-3d btn-3d-white btn-back-pill" onclick="backToDashboard()">
+            <button type="button" class="btn-3d btn-back-alert btn-back-pill" onclick="backToDashboard()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
@@ -1727,7 +1756,7 @@
   <!-- ==================== MODAL PDF VIEWER OFFLINE ==================== -->
   <div id="viewerModal" class="viewer-modal">
     <div class="viewer-header">
-      <button class="btn-3d btn-3d-white" style="padding:7px 14px;font-size:0.78rem;" onclick="closeViewer()">Kembali</button>
+      <button class="btn-3d btn-back-alert" style="padding:8px 15px;font-size:0.8rem;" onclick="closeViewer()">← Kembali</button>
       <div id="viewerTitle" class="viewer-title">Dokumen PDF</div>
     </div>
     <div class="viewer-controls">
@@ -3567,13 +3596,18 @@
       }
     }
 
-    async function setupLazyPdfPages() {
+async function setupLazyPdfPages(scrollRatio) {
       if (!activePdfDoc) return;
       if (pageObserver) { pageObserver.disconnect(); pageObserver = null; }
 
       const body = document.getElementById('viewerBody');
       body.innerHTML = '';
       document.getElementById('zoomLabel').textContent = Math.round(currentZoom * 100) + '%';
+
+      const stage = document.createElement('div');
+      stage.id = 'pdfStage';
+      stage.className = 'pdf-stage';
+      body.appendChild(stage);
 
       const containerWidth = Math.max(body.clientWidth - 28, 280);
       const firstPage = await activePdfDoc.getPage(1);
@@ -3590,8 +3624,14 @@
         slot.style.width = defaultW + 'px';
         slot.style.height = defaultH + 'px';
         slot.textContent = `Memuat Halaman ${p}...`;
-        body.appendChild(slot);
+        stage.appendChild(slot);
         slots.push(slot);
+      }
+
+      // Pertahankan posisi geser setelah zoom 2 jari selesai
+      if (scrollRatio) {
+        body.scrollLeft = Math.max(0, scrollRatio.x * body.scrollWidth - body.clientWidth / 2);
+        body.scrollTop = Math.max(0, scrollRatio.y * body.scrollHeight - body.clientHeight / 2);
       }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3643,14 +3683,87 @@
     }
 
     function changeZoom(delta) {
-      currentZoom = Math.min(Math.max(currentZoom + delta, 0.5), 3.0);
-      setupLazyPdfPages();
+      const body = document.getElementById('viewerBody');
+      const ratio = {
+        x: (body.scrollLeft + body.clientWidth / 2) / Math.max(body.scrollWidth, 1),
+        y: (body.scrollTop + body.clientHeight / 2) / Math.max(body.scrollHeight, 1)
+      };
+      currentZoom = Math.min(Math.max(currentZoom + delta, 0.5), 4.0);
+      setupLazyPdfPages(ratio);
     }
 
     function resetZoom() {
       currentZoom = 1.0;
       setupLazyPdfPages();
     }
+
+    // === GESTURE PINCH-TO-ZOOM 2 JARI & DOUBLE-TAP ZOOM ===
+    (function initPdfPinchZoom() {
+      const body = document.getElementById('viewerBody');
+      if (!body) return;
+
+      let pinchStartDist = 0;
+      let pinchScale = 1;
+      let isPinching = false;
+      let lastTapTime = 0;
+
+      function getTouchDist(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      body.addEventListener('touchstart', (e) => {
+        if (!activePdfDoc) return;
+        if (e.touches.length === 2) {
+          isPinching = true;
+          pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+          pinchScale = 1;
+        } else if (e.touches.length === 1) {
+          // Double-tap cepat untuk zoom 200% / kembali ke 100%
+          const now = Date.now();
+          if (now - lastTapTime < 280) {
+            e.preventDefault();
+            if (currentZoom > 1.2) resetZoom();
+            else changeZoom(1.0);
+          }
+          lastTapTime = now;
+        }
+      }, { passive: false });
+
+      body.addEventListener('touchmove', (e) => {
+        if (!isPinching || e.touches.length !== 2) return;
+        e.preventDefault();
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        if (pinchStartDist <= 0) return;
+
+        const rawScale = dist / pinchStartDist;
+        const targetZoom = Math.min(Math.max(currentZoom * rawScale, 0.5), 4.0);
+        pinchScale = targetZoom / currentZoom;
+
+        const stage = document.getElementById('pdfStage');
+        if (stage) {
+          stage.style.transform = `scale(${pinchScale})`;
+        }
+        document.getElementById('zoomLabel').textContent = Math.round(targetZoom * 100) + '%';
+      }, { passive: false });
+
+      body.addEventListener('touchend', (e) => {
+        if (!isPinching || e.touches.length >= 2) return;
+        isPinching = false;
+
+        const stage = document.getElementById('pdfStage');
+        if (stage) stage.style.transform = '';
+
+        if (Math.abs(pinchScale - 1) > 0.04) {
+          const ratio = {
+            x: (body.scrollLeft + body.clientWidth / 2) / Math.max(body.scrollWidth, 1),
+            y: (body.scrollTop + body.clientHeight / 2) / Math.max(body.scrollHeight, 1)
+          };
+          currentZoom = Math.min(Math.max(currentZoom * pinchScale, 0.5), 4.0);
+          setupLazyPdfPages(ratio);
+        }
+        pinchScale = 1;
+      });
+    })();
 
     function closeViewer() {
       if (pageObserver) { pageObserver.disconnect(); pageObserver = null; }

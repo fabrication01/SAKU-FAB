@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f172a" />
+  <rect x="96" y="80" width="320" height="352" rx="28" fill="#ffffff" />
+  <rect x="136" y="136" width="140" height="32" rx="8" fill="#dc2626" />
+  <rect x="136" y="204" width="240" height="22" rx="6" fill="#cbd5e1" />
+  <rect x="136" y="252" width="240" height="22" rx="6" fill="#cbd5e1" />
+  <rect x="136" y="300" width="180" height="22" rx="6" fill="#cbd5e1" />
+  <text x="150" y="159" font-family="Arial, sans-serif" font-weight="bold" font-size="22" fill="#ffffff">IKK PDF</text>
+</svg>

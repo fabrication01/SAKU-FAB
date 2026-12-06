@@ -1,0 +1,17 @@
+{
+  "name": "IKK Schedule Offline",
+  "short_name": "IKK Schedule",
+  "description": "Viewer PDF Jadwal IKK Fabrikasi (Bisa Diakses Offline)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

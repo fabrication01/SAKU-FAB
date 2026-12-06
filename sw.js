@@ -1,10 +1,10 @@
-const CACHE_NAME = 'saku-fabrikasi-pwa-v6';
+const CACHE_NAME = 'saku-fabrikasi-pwa-v7';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
+  './icon.png.jpg',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
   'https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js'

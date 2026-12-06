@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#96d4ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAKU FABRIKASI">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>SAKU FABRIKASI</title>
+
+  <!-- PDF.js & SweetAlert2 (di-cache otomatis oleh Service Worker v5) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+
+  <style>
+    :root {
+      --sky-top: #91d1ff;
+      --sky-mid: #b3e1ff;
+      --sky-bot: #d4eeff;
+      --shell-bg: linear-gradient(160deg, #b8e3ff 0%, #99d4ff 100%);
+      --glass-bg: rgba(255, 255, 255, 0.36);
+      --glass-border: rgba(255, 255, 255, 0.76);
+
+      --clay-white: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%);
+      --clay-white-shadow:
+        0 10px 22px rgba(42, 102, 194, 0.16),
+        inset 0 -4px 8px rgba(147, 197, 253, 0.36),
+        inset 0 3px 5px rgba(255, 255, 255, 0.96);
+
+      --clay-blue: linear-gradient(180deg, #748ffc 0%, #5267f5 100%);
+      --clay-blue-shadow:
+        0 10px 22px rgba(74, 93, 242, 0.38),
+        inset 0 -4px 8px rgba(36, 48, 168, 0.35),
+        inset 0 3px 6px rgba(190, 206, 255, 0.65);
+
+      --clay-green: linear-gradient(180deg, #5ee09b 0%, #2ec474 100%);
+      --clay-coral: linear-gradient(180deg, #ff8585 0%, #f25c66 100%);
+      --clay-amber: linear-gradient(180deg, #ffd166 0%, #f59e0b 100%);
+
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --ink-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(145deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== SWEETALERT2 3D CLAYMORPHISM THEME ==================== */
+    .swal2-container {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .swal2-popup.clay-swal-popup {
+      background: linear-gradient(160deg, #c4e8ff 0%, #9fd7ff 100%) !important;
+      border: 2px solid rgba(255, 255, 255, 0.85) !important;
+      border-radius: 32px !important;
+      padding: 24px 20px 22px !important;
+      color: var(--ink) !important;
+      box-shadow:
+        0 26px 56px rgba(25, 74, 160, 0.34),
+        inset 0 4px 10px rgba(255, 255, 255, 0.86),
+        inset 0 -6px 14px rgba(56, 132, 224, 0.25) !important;
+    }
+
+    .swal2-popup.clay-swal-popup .swal2-title {
+      font-size: 1.2rem !important;
+      font-weight: 800 !important;
+      color: var(--ink) !important;
+      padding: 4px 4px 0 !important;
+    }
+
+    .swal2-popup.clay-swal-popup .swal2-html-container {
+      font-size: 0.86rem !important;
+      font-weight: 500 !important;
+      color: #1e293b !important;
+      margin: 10px 0 4px !important;
+      line-height: 1.48 !important;
+    }
+
+    .swal2-popup.clay-swal-popup .swal2-icon {
+      border-width: 3px !important;
+      background: linear-gradient(180deg, #ffffff 0%, #eaf4ff 100%) !important;
+      box-shadow:
+        0 10px 20px rgba(42, 102, 194, 0.22),
+        inset 0 -4px 7px rgba(147, 197, 253, 0.4),
+        inset 0 3px 5px rgba(255, 255, 255, 0.95) !important;
+      margin: 4px auto 12px !important;
+    }
+
+    .swal2-popup.clay-swal-popup .swal2-actions {
+      gap: 10px !important;
+      margin-top: 16px !important;
+      width: 100% !important;
+      padding: 0 4px !important;
+    }
+
+    .swal2-popup.clay-swal-popup .swal2-confirm.clay-swal-confirm {
+      background: var(--clay-blue) !important;
+      color: #fff !important;
+      border: none !important;
+      border-radius: 999px !important;
+      padding: 12px 22px !important;
+      font-weight: 800 !important;
+      font-size: 0.88rem !important;
+      box-shadow: var(--clay-blue-shadow) !important;
+      margin: 0 !important;
+      flex: 1;
+    }
+
+    .swal2-popup.clay-swal-popup .swal2-cancel.clay-swal-cancel,
+    .swal2-popup.clay-swal-popup .swal2-deny.clay-swal-deny {
+      background: var(--clay-white) !important;
+      color: var(--ink) !important;
+      border: none !important;
+      border-radius: 999px !important;
+      padding: 12px 18px !important;
+      font-weight: 800 !important;
+      font-size: 0.86rem !important;
+      box-shadow: var(--clay-white-shadow) !important;
+      margin: 0 !important;
+      flex: 1;
+    }
+
+    .swal2-popup.clay-swal-popup .swal2-cancel.clay-swal-danger,
+    .swal2-popup.clay-swal-popup .swal2-deny.clay-swal-danger,
+    .swal2-popup.clay-swal-popup .swal2-confirm.clay-swal-danger {
+      background: var(--clay-coral) !important;
+      color: #fff !important;
+      box-shadow:
+        0 10px 20px rgba(242, 92, 102, 0.35),
+        inset 0 -4px 7px rgba(175, 36, 48, 0.3),
+        inset 0 3px 5px rgba(255, 205, 209, 0.55) !important;
+    }
+
+    .swal2-popup.clay-swal-toast {
+      background: linear-gradient(180deg, #ffffff 0%, #e7f3ff 100%) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+      border-radius: 999px !important;
+      padding: 10px 18px !important;
+      box-shadow:
+        0 14px 30px rgba(37, 99, 235, 0.28),
+        inset 0 -3px 6px rgba(147, 197, 253, 0.36),
+        inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
+    }
+    .swal2-popup.clay-swal-toast .swal2-title {
+      font-size: 0.82rem !important;
+      font-weight: 800 !important;
+      color: var(--ink) !important;
+      margin: 0 0 0 6px !important;
+    }
+
+    /* Kotak Konten di dalam SweetAlert 3D */
+    .swal-glass-card {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      padding: 13px 14px;
+      text-align: left;
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.7);
+    }
+
+    .swal-sync-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric-pill {
+      background: var(--clay-white);
+      border-radius: 16px;
+      padding: 8px 10px;
+      box-shadow:
+        0 5px 12px rgba(42, 102, 194, 0.12),
+        inset 0 -2px 4px rgba(147, 197, 253, 0.3);
+      text-align: center;
+    }
+    .metric-label { font-size: 0.66rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; }
+    .metric-val { font-size: 0.84rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+    .swal-list-scroll {
+      max-height: 155px;
+      overflow-y: auto;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .swal-list-item {
+      background: var(--clay-white);
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(42, 102, 194, 0.1);
+    }
+
+    .swal-step-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+    .swal-step-list li { margin-bottom: 5px; }
+
+    /* ==================== TOMBOL & ELEMEN 3D CLAY ==================== */
+    .clay-pill {
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+    .clay-pill:active { transform: scale(0.96); }
+    .clay-pill:disabled { opacity: 0.62; cursor: not-allowed; }
+
+    .clay-pill-blue {
+      background: var(--clay-blue);
+      color: #fff;
+      box-shadow: var(--clay-blue-shadow);
+    }
+
+    .clay-pill-white {
+      background: var(--clay-white);
+      color: var(--ink);
+      box-shadow: var(--clay-white-shadow);
+    }
+
+    .clay-pill-coral {
+      background: var(--clay-coral);
+      color: #fff;
+      box-shadow:
+        0 8px 18px rgba(242, 92, 102, 0.34),
+        inset 0 -3px 6px rgba(175, 36, 48, 0.3),
+        inset 0 3px 5px rgba(255, 205, 209, 0.55);
+    }
+
+    .clay-pill-green {
+      background: var(--clay-green);
+      color: #fff;
+      box-shadow:
+        0 8px 18px rgba(46, 196, 116, 0.36),
+        inset 0 -3px 6px rgba(17, 128, 70, 0.3),
+        inset 0 3px 5px rgba(210, 255, 229, 0.65);
+    }
+
+    /* ==================== LOGIN VIEW ==================== */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 400px;
+      background: var(--shell-bg);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 36px;
+      padding: 28px 22px;
+      box-shadow:
+        0 26px 55px rgba(29, 78, 168, 0.24),
+        inset 0 4px 10px rgba(255, 255, 255, 0.78),
+        inset 0 -6px 14px rgba(56, 132, 224, 0.22);
+    }
+
+    .login-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .login-badge {
+      padding: 7px 13px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    .login-tray {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 22px 18px 18px;
+      position: relative;
+      box-shadow:
+        0 14px 30px rgba(37, 99, 235, 0.12),
+        inset 0 2px 6px rgba(255, 255, 255, 0.75);
+    }
+
+    .tray-notch {
+      width: 34px;
+      height: 16px;
+      border-radius: 10px;
+      background: var(--clay-white);
+      box-shadow:
+        0 4px 10px rgba(56, 112, 214, 0.22),
+        inset 0 -2px 4px rgba(147, 197, 253, 0.45);
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tray-notch::after {
+      content: "";
+      width: 14px;
+      height: 7px;
+      border-radius: 4px;
+      background: var(--clay-blue);
+    }
+
+    .field-group { margin-bottom: 14px; }
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0 0 6px 8px;
+    }
+
+    .clay-input {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--clay-white);
+      box-shadow: var(--clay-white-shadow);
+      outline: none;
+    }
+    .clay-input::placeholder { color: #94a3b8; font-weight: 500; }
+    .clay-input:focus {
+      box-shadow: 0 0 0 3px rgba(82, 103, 245, 0.28), var(--clay-white-shadow);
+    }
+
+    .login-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      padding: 0 6px;
+    }
+
+    /* ==================== MAIN APP SHELL ==================== */
+    .app-outer {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 11px 32px;
+    }
+
+    .app-shell {
+      background: var(--shell-bg);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 34px;
+      padding: 18px 15px 20px;
+      box-shadow:
+        0 24px 52px rgba(29, 78, 168, 0.22),
+        inset 0 4px 10px rgba(255, 255, 255, 0.75),
+        inset 0 -6px 14px rgba(56, 132, 224, 0.2);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 0 3px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .user-sub {
+      margin-top: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-chip {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(82, 103, 245, 0.16);
+      color: #3747c9;
+      text-transform: uppercase;
+    }
+
+    .top-right-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .top-action-btn {
+      padding: 8px 13px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    /* Status, Auto-Sync & Install Strip */
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 13px;
+      padding: 0 2px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      background: var(--clay-white);
+      color: var(--ink);
+      box-shadow:
+        0 5px 12px rgba(42, 102, 194, 0.14),
+        inset 0 -2px 4px rgba(147, 197, 253, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95);
+      border: none;
+      cursor: pointer;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-online { background: var(--clay-green); box-shadow: 0 0 8px rgba(46, 196, 116, 0.7); }
+    .dot-offline { background: var(--clay-coral); box-shadow: 0 0 8px rgba(242, 92, 102, 0.7); }
+    .dot-sync { background: var(--clay-blue); animation: pulseDot 1s infinite ease-in-out; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.9); opacity: 0.65; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .btn-logout-mini {
+      padding: 6px 11px;
+      font-size: 0.71rem;
+      color: #dc2626;
+    }
+
+    /* Install Banner Pill (Hilang otomatis jika sudah terpasang) */
+    .install-banner {
+      background: var(--clay-white);
+      border-radius: 22px;
+      padding: 10px 13px;
+      margin-bottom: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--clay-white-shadow);
+    }
+    .install-banner-info {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: var(--ink-soft);
+    }
+    .install-banner-info strong { color: var(--ink); font-size: 0.8rem; }
+
+    /* Search Pill Bar */
+    .search-pill-wrap {
+      position: relative;
+      margin-bottom: 13px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 17px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-pill {
+      width: 100%;
+      padding: 13px 42px 13px 44px;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.91rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--clay-white);
+      box-shadow: var(--clay-white-shadow);
+      outline: none;
+    }
+    .search-pill::placeholder { color: #7c8da6; font-weight: 500; }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(100, 116, 139, 0.14);
+      color: #475569;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: flex; }
+
+    /* Category Pills */
+    .tabs-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 3px 2px 13px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--clay-white);
+      color: var(--ink);
+      box-shadow:
+        0 6px 14px rgba(42, 102, 194, 0.14),
+        inset 0 -3px 5px rgba(147, 197, 253, 0.34),
+        inset 0 2px 4px rgba(255, 255, 255, 0.95);
+      transition: transform 0.12s ease;
+    }
+    .cat-pill:active { transform: scale(0.95); }
+    .cat-pill.active {
+      background: var(--clay-blue);
+      color: #fff;
+      box-shadow: var(--clay-blue-shadow);
+    }
+
+    .cat-count {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      background: rgba(82, 103, 245, 0.13);
+      color: #4355db;
+    }
+    .cat-pill.active .cat-count { background: rgba(255, 255, 255, 0.26); color: #fff; }
+
+    /* Background Mini Progress Bar (Klik untuk buka detail SweetAlert 3D) */
+    .progress-clay {
+      display: none;
+      background: var(--clay-white);
+      border-radius: 22px;
+      padding: 11px 14px;
+      margin-bottom: 13px;
+      box-shadow: var(--clay-white-shadow);
+      cursor: pointer;
+    }
+    .progress-clay.show { display: block; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .progress-sub {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #dcebff;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(37, 99, 235, 0.16);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--clay-blue);
+      transition: width 0.18s linear;
+    }
+
+    /* ==================== GLASS TRAY & FILE CARDS ==================== */
+    .glass-tray {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 20px 13px 15px;
+      position: relative;
+      box-shadow:
+        0 14px 32px rgba(37, 99, 235, 0.12),
+        inset 0 2px 6px rgba(255, 255, 255, 0.78);
+    }
+
+    .tray-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 11px;
+      padding: 0 6px;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .file-pill {
+      background: var(--clay-white);
+      border-radius: 26px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      box-shadow: var(--clay-white-shadow);
+      transition: transform 0.12s ease, background 0.15s ease;
+      content-visibility: auto;
+      contain-intrinsic-size: 68px;
+    }
+    .file-pill:active {
+      transform: scale(0.975);
+      background: var(--clay-blue);
+      color: #fff;
+      box-shadow: var(--clay-blue-shadow);
+    }
+    .file-pill:active .file-name,
+    .file-pill:active .file-meta { color: #fff; }
+    .file-pill:active .folder-mini-tag { background: rgba(255,255,255,0.24); color: #fff; }
+    .file-pill:active .open-circle { background: #ffffff; color: #5267f5; }
+
+    .status-squircle {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--clay-green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow:
+        0 6px 14px rgba(46, 196, 116, 0.36),
+        inset 0 -3px 5px rgba(17, 128, 70, 0.32),
+        inset 0 2px 4px rgba(210, 255, 229, 0.75);
+    }
+
+    .status-squircle.is-new {
+      background: var(--clay-amber);
+      box-shadow:
+        0 6px 14px rgba(245, 158, 11, 0.4),
+        inset 0 -3px 5px rgba(180, 83, 9, 0.3),
+        inset 0 2px 4px rgba(255, 245, 200, 0.8);
+    }
+
+    .file-body { flex: 1; min-width: 0; }
+    .file-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.32;
+      word-break: break-word;
+    }
+
+    .file-meta {
+      margin-top: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .folder-mini-tag {
+      background: rgba(82, 103, 245, 0.13);
+      color: #4253d6;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+    }
+
+    .new-badge {
+      background: var(--clay-coral);
+      color: #fff;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.63rem;
+      letter-spacing: 0.03em;
+      box-shadow: 0 3px 8px rgba(242, 92, 102, 0.35);
+    }
+
+    .open-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--clay-blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow:
+        0 6px 14px rgba(74, 93, 242, 0.34),
+        inset 0 -2px 4px rgba(36, 48, 168, 0.34),
+        inset 0 2px 3px rgba(190, 206, 255, 0.65);
+    }
+
+    .empty-clay {
+      background: rgba(255, 255, 255, 0.58);
+      border: 1.5px dashed rgba(82, 103, 245, 0.35);
+      border-radius: 22px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+
+    /* Bottom Action Buttons */
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-top: 15px;
+    }
+    .bottom-actions.single { grid-template-columns: 1fr; }
+    .bottom-btn { padding: 13px 14px; font-size: 0.87rem; text-align: center; }
+
+    /* ==================== ADMIN MODAL ==================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; padding: 16px; }
+    }
+
+    .admin-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      background: var(--shell-bg);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 32px 32px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(29, 78, 168, 0.28);
+    }
+    @media (min-width: 600px) { .admin-sheet { border-radius: 32px; } }
+
+    .sheet-head {
+      padding: 16px 20px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-head h2 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+
+    .sheet-body {
+      padding: 8px 16px 22px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .admin-form-tray {
+      background: var(--glass-bg);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .admin-form-tray h3 { margin: 0 0 12px 4px; font-size: 0.9rem; font-weight: 800; }
+
+    .fm-card {
+      background: var(--clay-white);
+      border-radius: 22px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--clay-white-shadow);
+    }
+    .fm-name { font-size: 0.85rem; font-weight: 800; }
+    .fm-id { font-size: 0.7rem; color: var(--ink-muted); word-break: break-all; margin-top: 2px; }
+    .fm-actions { display: flex; gap: 7px; flex-shrink: 0; }
+    .fm-btn { padding: 7px 12px; font-size: 0.73rem; }
+
+    /* ==================== PDF VIEWER FULLSCREEN (LAZY RENDER) ==================== */
+    .viewer-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #14223d;
+      flex-direction: column;
+    }
+    .viewer-modal.open { display: flex; }
+
+    .viewer-header {
+      background: linear-gradient(180deg, #98d4ff 0%, #b5e2ff 100%);
+      color: var(--ink);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .viewer-title {
+      flex: 1;
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-controls {
+      background: rgba(18, 33, 62, 0.95);
+      padding: 9px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-zoom { padding: 7px 14px; font-size: 0.8rem; }
+    .zoom-info { color: #e2e8f0; font-size: 0.8rem; font-weight: 700; min-width: 48px; text-align: center; }
+    .page-info { color: #93c5fd; font-size: 0.76rem; font-weight: 700; margin-left: 4px; }
+
+    .viewer-body {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pdf-page-slot {
+      background: #f8fafc;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .pdf-canvas {
+      display: block;
+      border-radius: 10px;
+    }
+    .viewer-msg { color: #cbd5e1; margin-top: 40px; font-size: 0.9rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-shell">
+      <div class="login-head">
+        <h1 class="login-title">SAKU FABRIKASI</h1>
+        <button type="button" class="clay-pill clay-pill-white login-badge" onclick="showInstallGuide()">
+          Pasang di HP
+        </button>
+      </div>
+
+      <div class="login-tray">
+        <div class="tray-notch"></div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="field-group">
+            <label for="nikInput">NIK Karyawan</label>
+            <input id="nikInput" class="clay-input" type="text" inputmode="numeric" placeholder="Masukkan NIK Anda" required>
+          </div>
+          <div class="field-group">
+            <label for="pwdInput">Password</label>
+            <input id="pwdInput" class="clay-input" type="password" placeholder="Masukkan Password" required>
+          </div>
+          <button id="btnLogin" class="clay-pill clay-pill-blue bottom-btn" style="width:100%;margin-top:6px;" type="submit">
+            Masuk Aplikasi
+          </button>
+        </form>
+      </div>
+
+      <div class="login-note">
+        Auto-Sync aktif otomatis saat ada sinyal. Seluruh dokumen PDF tetap dapat dibuka cepat saat <strong>Offline</strong>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN UTAMA ==================== -->
+  <div id="appView" class="hidden">
+    <div class="app-outer">
+      <div class="app-shell">
+
+        <!-- Top Bar -->
+        <div class="top-bar">
+          <div style="min-width:0;">
+            <h1 class="brand-title">SAKU FABRIKASI</h1>
+            <div class="user-sub">
+              <span id="userNameText">-</span>
+              <span id="userRoleBadge" class="role-chip">USER</span>
+            </div>
+          </div>
+          <div class="top-right-btns">
+            <button id="btnAdminTop" class="clay-pill clay-pill-blue top-action-btn hidden" onclick="openAdminModal()">
+              + Link Drive
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Jaringan, Auto-Sync, Pasang HP, & Keluar -->
+        <div class="status-strip">
+          <div class="status-left">
+            <span class="mini-pill" style="cursor:default;">
+              <span id="netDot" class="dot dot-online"></span>
+              <span id="netText">Online</span>
+            </span>
+            <button id="autoSyncPill" class="mini-pill" onclick="toggleAutoSync()">
+              <span id="autoSyncDot" class="dot dot-online"></span>
+              <span id="autoSyncLabel">Auto-Sync: ON</span>
+            </button>
+            <button id="btnInstallMini" class="mini-pill" onclick="showInstallGuide()">
+              <span>+ Layar HP</span>
+            </button>
+          </div>
+          <button class="clay-pill clay-pill-white btn-logout-mini" onclick="handleLogout()">Keluar</button>
+        </div>
+
+        <!-- Banner Ajakan Pasang di Layar HP (Otomatis hilang jika sudah terpasang) -->
+        <div id="installBanner" class="install-banner hidden">
+          <div class="install-banner-info">
+            <strong>Pasang SAKU FABRIKASI di HP</strong><br>
+            Buka dokumen lebih cepat seperti aplikasi biasa &amp; lebih stabil saat offline.
+          </div>
+          <button class="clay-pill clay-pill-green" style="padding:8px 13px;font-size:0.74rem;white-space:nowrap;" onclick="showInstallGuide()">
+            Cara Pasang
+          </button>
+        </div>
+
+        <!-- Search Pill Bar -->
+        <div class="search-pill-wrap">
+          <span class="search-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-pill"
+            placeholder="Cari unit, IKK, SOP, IK..."
+            oninput="handleSearchInput()"
+          >
+          <button id="searchClear" class="search-clear" type="button" onclick="clearSearch()">×</button>
+        </div>
+
+        <!-- Tab Kategori Folder -->
+        <div id="folderTabs" class="tabs-scroll"></div>
+
+        <!-- Bar Progres Sinkronisasi Latar (Klik untuk buka detail SweetAlert 3D) -->
+        <div id="progressBox" class="progress-clay" onclick="reopenSyncModal()">
+          <div class="progress-top">
+            <span id="progressText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Menyinkronkan...</span>
+            <span id="progressPctText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div class="progress-sub">
+            <span id="progressBytesText">0 MB / 0 MB</span>
+            <span id="progressSpeedText">Tap untuk detail</span>
+          </div>
+        </div>
+
+        <!-- Frosted Glass Tray Daftar PDF -->
+        <div class="glass-tray">
+          <div class="tray-notch"></div>
+          <div class="tray-meta">
+            <span id="statsText">0 PDF siap offline</span>
+            <span id="lastSyncText">Belum sinkron</span>
+          </div>
+          <div id="fileList" class="file-list"></div>
+        </div>
+
+        <!-- Bottom Dual Clay Action Buttons -->
+        <div id="bottomActions" class="bottom-actions single">
+          <button id="btnSyncAll" class="clay-pill clay-pill-blue bottom-btn" onclick="syncDrive('ALL', { silent: false })">
+            Sync Semua
+          </button>
+          <button id="btnSyncTab" class="clay-pill clay-pill-white bottom-btn hidden" onclick="syncDrive('ACTIVE', { silent: false })">
+            Sync Folder Ini
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KELOLA LINK DRIVE (ADMINISTRATOR) ==================== -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="admin-sheet">
+      <div class="sheet-head">
+        <h2>Kelola Link Google Drive</h2>
+        <button class="clay-pill clay-pill-white" style="padding:7px 14px;font-size:0.78rem;" onclick="closeAdminModal()">Tutup</button>
+      </div>
+      <div class="sheet-body">
+        <form id="folderForm" class="admin-form-tray" onsubmit="saveAdminFolder(event)">
+          <h3 id="formModeTitle">Tambah Link Folder Baru</h3>
+          <input type="hidden" id="editIdKategori">
+
+          <div class="field-group">
+            <label for="folderNamaInput">Nama Kategori / Menu</label>
+            <input id="folderNamaInput" class="clay-input" type="text" placeholder="Misal: IKK SCHEDULE / JSA FABRIKASI" required>
+          </div>
+          <div class="field-group">
+            <label for="folderLinkInput">Link Folder Google Drive</label>
+            <input id="folderLinkInput" class="clay-input" type="url" placeholder="https://drive.google.com/drive/folders/..." required>
+          </div>
+          <div id="statusGroup" class="field-group hidden">
+            <label for="folderStatusInput">Status Folder</label>
+            <select id="folderStatusInput" class="clay-input">
+              <option value="AKTIF">AKTIF (Tampil di Aplikasi)</option>
+              <option value="NONAKTIF">NONAKTIF (Disembunyikan)</option>
+            </select>
+          </div>
+
+          <div class="bottom-actions" style="margin-top:12px;">
+            <button id="btnSaveFolder" type="submit" class="clay-pill clay-pill-blue bottom-btn">Simpan</button>
+            <button id="btnCancelEdit" type="button" class="clay-pill clay-pill-white bottom-btn" onclick="resetFolderForm()">Reset</button>
+          </div>
+        </form>
+
+        <div id="adminFolderList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PDF VIEWER OFFLINE ==================== -->
+  <div id="viewerModal" class="viewer-modal">
+    <div class="viewer-header">
+      <button class="clay-pill clay-pill-white" style="padding:7px 14px;font-size:0.8rem;" onclick="closeViewer()">Kembali</button>
+      <div id="viewerTitle" class="viewer-title">Dokumen PDF</div>
+    </div>
+    <div class="viewer-controls">
+      <button class="clay-pill clay-pill-white btn-zoom" onclick="changeZoom(-0.25)">-</button>
+      <span id="zoomLabel" class="zoom-info">100%</span>
+      <button class="clay-pill clay-pill-white btn-zoom" onclick="changeZoom(0.25)">+</button>
+      <button class="clay-pill clay-pill-blue btn-zoom" onclick="resetZoom()">Fit</button>
+      <span id="pageCountLabel" class="page-info"></span>
+    </div>
+    <div id="viewerBody" class="viewer-body"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (SUDAH TERPASANG)
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx1wP5XCYitSR62o59LxOKI3jJBKDQ_hCigPvXpXrIfLHjNAPdAbo-oV0pUJ53wDvRNUw/exec';
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // KONSTANTA & STATE APLIKASI
+    // =========================================================================
+    const SESSION_KEY       = 'doc_fab_session_v2';
+    const LOG_QUEUE_KEY     = 'doc_fab_log_queue_v2';
+    const LAST_SYNC_KEY     = 'doc_fab_last_sync_v2';
+    const AUTO_SYNC_KEY     = 'doc_fab_auto_sync_v3';
+    const NEW_BADGES_KEY    = 'doc_fab_new_badges_v4';
+    const INSTALL_ASKED_KEY = 'doc_fab_install_asked_v4';
+
+    const AUTO_SYNC_COOLDOWN_MS = 2 * 60 * 1000;
+    const PERIODIC_SYNC_MS      = 10 * 60 * 1000;
+    const DOWNLOAD_CONCURRENCY  = 3;
+    const FILE_TIMEOUT_MS       = 45000;
+    const MAX_FILE_RETRIES      = 2;
+    const NEW_BADGE_TTL_MS      = 24 * 60 * 60 * 1000;
+
+    let currentSession = null;
+    let localFolders = [];
+    let localFiles = [];
+    let adminFoldersCache = [];
+    let activeTab = 'ALL';
+    let isSyncing = false;
+    let lastAutoCheckAt = 0;
+    let periodicTimer = null;
+    let deferredInstallPrompt = null;
+
+    let syncAbortController = null;
+    let syncModalOpen = false;
+    let syncTracker = null;
+
+    // =========================================================================
+    // 1. HELPER SWEETALERT 3D CLAYMORPHISM
+    // =========================================================================
+    const SWAL_3D_BASE = {
+      customClass: {
+        popup: 'clay-swal-popup',
+        confirmButton: 'clay-swal-confirm',
+        cancelButton: 'clay-swal-cancel',
+        denyButton: 'clay-swal-deny'
+      },
+      buttonsStyling: false,
+      showClass: { popup: 'swal2-show' },
+      hideClass: { popup: 'swal2-hide' }
+    };
+
+    function swal3D(options) {
+      if (!window.Swal) {
+        alert((options.title || '') + (options.text ? '\n' + options.text : ''));
+        return Promise.resolve({ isConfirmed: true });
+      }
+      return Swal.fire({
+        ...SWAL_3D_BASE,
+        ...options,
+        customClass: {
+          ...SWAL_3D_BASE.customClass,
+          ...(options.customClass || {})
+        }
+      });
+    }
+
+    function toast3D(icon, title, timer = 2800) {
+      if (!window.Swal) return;
+      Swal.fire({
+        toast: true,
+        position: 'bottom',
+        icon,
+        title,
+        showConfirmButton: false,
+        timer,
+        timerProgressBar: true,
+        customClass: { popup: 'clay-swal-toast' }
+      });
+    }
+
+    function showLoading3D(title, subtitle) {
+      if (!window.Swal) return;
+      Swal.fire({
+        ...SWAL_3D_BASE,
+        title,
+        html: `<div style="font-size:0.84rem;color:#334155;">${escapeHtml(subtitle || 'Mohon tunggu sebentar...')}</div>`,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => Swal.showLoading()
+      });
+    }
+
+    // =========================================================================
+    // 2. INDEXEDDB TERPISAH (pdf_meta & pdf_blobs) -> SUPER CEPAT DI HP
+    // =========================================================================
+    const DB_NAME = 'DOC_FABRIKASI_OFFLINE_DB';
+    const DB_VERSION = 3;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          const tx = e.target.transaction;
+
+          if (!db.objectStoreNames.contains('folders')) {
+            db.createObjectStore('folders', { keyPath: 'idKategori' });
+          }
+          if (!db.objectStoreNames.contains('pdf_meta')) {
+            db.createObjectStore('pdf_meta', { keyPath: 'cacheKey' });
+          }
+          if (!db.objectStoreNames.contains('pdf_blobs')) {
+            db.createObjectStore('pdf_blobs', { keyPath: 'cacheKey' });
+          }
+
+          if (db.objectStoreNames.contains('pdfs')) {
+            const oldStore = tx.objectStore('pdfs');
+            const metaStore = tx.objectStore('pdf_meta');
+            const blobStore = tx.objectStore('pdf_blobs');
+            oldStore.openCursor().onsuccess = (ev) => {
+              const cursor = ev.target.result;
+              if (cursor) {
+                const rec = cursor.value;
+                const { buffer, ...meta } = rec;
+                metaStore.put(meta);
+                if (buffer) blobStore.put({ cacheKey: rec.cacheKey, buffer });
+                cursor.continue();
+              } else {
+                db.deleteObjectStore('pdfs');
+              }
+            };
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAll(store) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGet(store, key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readonly').objectStore(store).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbSavePdf(meta, buffer) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['pdf_meta', 'pdf_blobs'], 'readwrite');
+        tx.objectStore('pdf_meta').put(meta);
+        tx.objectStore('pdf_blobs').put({ cacheKey: meta.cacheKey, buffer });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDeletePdf(cacheKey) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['pdf_meta', 'pdf_blobs'], 'readwrite');
+        tx.objectStore('pdf_meta').delete(cacheKey);
+        tx.objectStore('pdf_blobs').delete(cacheKey);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbReplaceFolders(folders) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('folders', 'readwrite');
+        const st = tx.objectStore('folders');
+        st.clear();
+        folders.forEach((f) => st.put(f));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const bin = atob(base64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    // =========================================================================
+    // 3. PELACAKAN LENCANA "BARU" (FILE BARU DIUPLOAD ADMIN)
+    // =========================================================================
+    function getNewBadgesMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(NEW_BADGES_KEY) || '{}');
+        const now = Date.now();
+        const cleaned = {};
+        let changed = false;
+        Object.keys(raw).forEach((k) => {
+          if (now - raw[k] < NEW_BADGE_TTL_MS) cleaned[k] = raw[k];
+          else changed = true;
+        });
+        if (changed) localStorage.setItem(NEW_BADGES_KEY, JSON.stringify(cleaned));
+        return cleaned;
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markFilesAsNew(cacheKeys) {
+      if (!cacheKeys || cacheKeys.length === 0) return;
+      const map = getNewBadgesMap();
+      const now = Date.now();
+      cacheKeys.forEach((k) => { map[k] = now; });
+      localStorage.setItem(NEW_BADGES_KEY, JSON.stringify(map));
+    }
+
+    function clearFileNewBadge(cacheKey) {
+      const map = getNewBadgesMap();
+      if (map[cacheKey]) {
+        delete map[cacheKey];
+        localStorage.setItem(NEW_BADGES_KEY, JSON.stringify(map));
+        renderFiles();
+      }
+    }
+
+    // =========================================================================
+    // 4. BANTUAN PASANG APLIKASI DI LAYAR HP (ANDROID & IPHONE)
+    // =========================================================================
+    function isAppInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+             window.navigator.standalone === true;
+    }
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function updateInstallUI() {
+      const installed = isAppInstalled();
+      const banner = document.getElementById('installBanner');
+      const miniBtn = document.getElementById('btnInstallMini');
+      if (banner) banner.classList.toggle('hidden', installed);
+      if (miniBtn) miniBtn.classList.toggle('hidden', installed);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallUI();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallUI();
+      toast3D('success', 'SAKU FABRIKASI berhasil dipasang di layar HP!');
+    });
+
+    async function showInstallGuide() {
+      if (isAppInstalled()) {
+        return swal3D({
+          icon: 'success',
+          title: 'Sudah Terpasang!',
+          text: 'Aplikasi SAKU FABRIKASI sudah aktif langsung dari layar utama HP Anda.'
+        });
+      }
+
+      if (deferredInstallPrompt) {
+        const res = await swal3D({
+          icon: 'info',
+          title: 'Pasang di Layar Utama HP',
+          html: `
+            <div class="swal-glass-card">
+              Pasang <strong>SAKU FABRIKASI</strong> sebagai aplikasi di layar utama HP agar:
+              <ul class="swal-step-list">
+                <li>Langsung dibuka 1 ketukan tanpa buka browser</li>
+                <li>Penyimpanan PDF offline lebih stabil &amp; awet</li>
+                <li>Tampilan layar penuh lebih nyaman dibaca</li>
+              </ul>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Pasang Sekarang',
+          cancelButtonText: 'Nanti Saja'
+        });
+
+        if (res.isConfirmed && deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            updateInstallUI();
+          }
+        }
+        return;
+      }
+
+      const isIOS = isIOSDevice();
+      const guideHtml = isIOS ? `
+        <div class="swal-glass-card">
+          <strong>Cara Pasang di iPhone / iPad (Safari):</strong>
+          <ol class="swal-step-list">
+            <li>Pastikan halaman ini dibuka menggunakan browser <strong>Safari</strong> (bukan dari dalam WhatsApp).</li>
+            <li>Ketuk tombol <strong>Share</strong> (ikon kotak dengan panah ke atas) di bagian bawah layar.</li>
+            <li>Geser menu ke bawah lalu pilih <strong>Add to Home Screen</strong> (<em>Tambahkan ke Layar Utama</em>).</li>
+            <li>Ketuk <strong>Add / Tambah</strong> di pojok kanan atas. Ikon <strong>SAKU FABRIKASI</strong> langsung muncul di layar utama!</li>
+          </ol>
+        </div>
+      ` : `
+        <div class="swal-glass-card">
+          <strong>Cara Pasang di HP Android (Google Chrome):</strong>
+          <ol class="swal-step-list">
+            <li>Pastikan tautan dibuka di <strong>Google Chrome</strong> (jika dari WhatsApp, klik titik tiga → <em>Buka di Chrome</em>).</li>
+            <li>Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome.</li>
+            <li>Pilih <strong>Add to Home screen</strong> atau <strong>Install app</strong> (<em>Instal aplikasi</em>).</li>
+            <li>Ketuk <strong>Install / Tambahkan</strong>. Ikon <strong>SAKU FABRIKASI</strong> akan muncul di layar utama HP!</li>
+          </ol>
+        </div>
+      `;
+
+      await swal3D({
+        icon: 'info',
+        title: isIOS ? 'Pasang di Layar iPhone' : 'Pasang di Layar Android',
+        html: guideHtml,
+        confirmButtonText: 'Mengerti'
+      });
+    }
+
+    // =========================================================================
+    // 5. ANTREAN LOG & API POST
+    // =========================================================================
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function nowWitaString() {
+      return new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Makassar' }).replace('T', ' ');
+    }
+
+    function queueActivityLog(aksi, detail) {
+      if (!currentSession || !currentSession.user) return;
+      const u = currentSession.user;
+      const queue = JSON.parse(localStorage.getItem(LOG_QUEUE_KEY) || '[]');
+      queue.push({
+        waktu: nowWitaString(),
+        nik: u.nik,
+        nama: u.nama,
+        jabatan: u.jabatan,
+        company: u.company,
+        rules: u.rules,
+        aksi,
+        detail,
+        mode: navigator.onLine ? 'ONLINE' : 'OFFLINE_SYNCED'
+      });
+      localStorage.setItem(LOG_QUEUE_KEY, JSON.stringify(queue));
+      if (navigator.onLine) flushActivityLogs();
+    }
+
+    async function flushActivityLogs() {
+      if (!navigator.onLine) return;
+      const queue = JSON.parse(localStorage.getItem(LOG_QUEUE_KEY) || '[]');
+      if (queue.length === 0) return;
+
+      try {
+        const res = await apiPost({ action: 'logBatch', logs: queue });
+        if (res.ok) localStorage.removeItem(LOG_QUEUE_KEY);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 6. AUTO-SYNC TOGGLE & TRIGGER
+    // =========================================================================
+    function isAutoSyncEnabled() {
+      const val = localStorage.getItem(AUTO_SYNC_KEY);
+      return val === null ? true : val === 'true';
+    }
+
+    function updateAutoSyncPillUI() {
+      const enabled = isAutoSyncEnabled();
+      const dot = document.getElementById('autoSyncDot');
+      const label = document.getElementById('autoSyncLabel');
+      if (!dot || !label) return;
+
+      if (isSyncing) {
+        dot.className = 'dot dot-sync';
+        label.textContent = 'Syncing...';
+      } else if (enabled) {
+        dot.className = 'dot dot-online';
+        label.textContent = 'Auto-Sync: ON';
+      } else {
+        dot.className = 'dot dot-offline';
+        label.textContent = 'Auto-Sync: OFF';
+      }
+    }
+
+    function toggleAutoSync() {
+      const next = !isAutoSyncEnabled();
+      localStorage.setItem(AUTO_SYNC_KEY, String(next));
+      updateAutoSyncPillUI();
+      toast3D('info', next ? 'Auto-Sync aktif saat terhubung internet.' : 'Auto-Sync dimatikan sementara.');
+      if (next && navigator.onLine) triggerAutoSync('toggle', true);
+    }
+
+    function triggerAutoSync(reason, bypassCooldown) {
+      if (!currentSession || !navigator.onLine) return;
+      if (!isAutoSyncEnabled() || isSyncing) return;
+
+      const now = Date.now();
+      if (!bypassCooldown && (now - lastAutoCheckAt) < AUTO_SYNC_COOLDOWN_MS) return;
+
+      lastAutoCheckAt = now;
+      syncDrive('ALL', { silent: true, triggerReason: reason });
+    }
+
+    // =========================================================================
+    // 7. LOGIN & SESSION
+    // =========================================================================
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!navigator.onLine) {
+        return swal3D({
+          icon: 'warning',
+          title: 'Tidak Ada Internet',
+          text: 'Login pertama kali memerlukan koneksi internet untuk memeriksa NIK & Password Anda.'
+        });
+      }
+
+      const nik = document.getElementById('nikInput').value.trim();
+      const password = document.getElementById('pwdInput').value.trim();
+      showLoading3D('Memverifikasi Akun', 'Mengecek NIK & hak akses pada database...');
+
+      try {
+        const res = await apiPost({ action: 'login', nik, password });
+        if (window.Swal) Swal.close();
+
+        if (!res.ok) {
+          return swal3D({
+            icon: 'error',
+            title: 'Login Gagal',
+            text: res.error || 'NIK atau Password tidak cocok. Silakan periksa kembali.'
+          });
+        }
+
+        currentSession = { user: res.user, password };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        if (Array.isArray(res.folders)) await dbReplaceFolders(res.folders);
+
+        await enterApp(true);
+        toast3D('success', 'Selamat datang, ' + res.user.nama);
+      } catch (err) {
+        if (window.Swal) Swal.close();
+        swal3D({
+          icon: 'error',
+          title: 'Gagal Terhubung',
+          text: 'Periksa koneksi internet Anda lalu coba lagi. (' + err.message + ')'
+        });
+      }
+    }
+
+    async function handleLogout() {
+      const res = await swal3D({
+        icon: 'question',
+        title: 'Keluar dari SAKU FABRIKASI?',
+        text: 'Semua PDF yang sudah diunduh tetap tersimpan aman di HP, namun masuk kembali memerlukan jaringan internet.',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Keluar',
+        cancelButtonText: 'Batal',
+        customClass: { confirmButton: 'clay-swal-confirm clay-swal-danger' }
+      });
+      if (!res.isConfirmed) return;
+
+      if (periodicTimer) clearInterval(periodicTimer);
+      localStorage.removeItem(SESSION_KEY);
+      currentSession = null;
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('pwdInput').value = '';
+    }
+
+    async function enterApp(isFreshLogin) {
+      const u = currentSession.user;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+
+      document.getElementById('userNameText').textContent = `${u.nama} • ${u.nik}`;
+      document.getElementById('userRoleBadge').textContent = u.rules;
+      document.getElementById('btnAdminTop').classList.toggle('hidden', u.rules !== 'ADMINISTRATOR');
+
+      updateInstallUI();
+      updateNetworkUI();
+      updateAutoSyncPillUI();
+      updateLastSyncUI();
+      await loadLocalData();
+      flushActivityLogs();
+
+      if (periodicTimer) clearInterval(periodicTimer);
+      periodicTimer = setInterval(() => {
+        if (!document.hidden && navigator.onLine) triggerAutoSync('periodic', false);
+      }, PERIODIC_SYNC_MS);
+
+      if (isFreshLogin && !isAppInstalled() && !localStorage.getItem(INSTALL_ASKED_KEY)) {
+        localStorage.setItem(INSTALL_ASKED_KEY, '1');
+        setTimeout(() => {
+          if (!isSyncing) showInstallGuide();
+        }, 1200);
+      }
+
+      if (navigator.onLine) {
+        if (localFiles.length === 0) {
+          syncDrive('ALL', { silent: false, triggerReason: 'initial' });
+        } else {
+          triggerAutoSync('boot', isFreshLogin);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDER FOLDER & DAFTAR PDF (INSTAN DARI METADATA RINGAN)
+    // =========================================================================
+    async function loadLocalData() {
+      localFolders = await dbGetAll('folders');
+      localFiles = await dbGetAll('pdf_meta');
+
+      localFiles.sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+      );
+
+      if (activeTab !== 'ALL' && !localFolders.some((f) => f.idKategori === activeTab)) {
+        activeTab = 'ALL';
+      }
+
+      renderTabs();
+      renderFiles();
+    }
+
+    function selectTab(idKategori) {
+      activeTab = idKategori;
+      renderTabs();
+      renderFiles();
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('folderTabs');
+      const btnSyncTab = document.getElementById('btnSyncTab');
+      const bottomActions = document.getElementById('bottomActions');
+
+      btnSyncTab.classList.toggle('hidden', activeTab === 'ALL');
+      bottomActions.classList.toggle('single', activeTab === 'ALL');
+
+      const countByCat = {};
+      localFiles.forEach((f) => {
+        countByCat[f.idKategori] = (countByCat[f.idKategori] || 0) + 1;
+      });
+
+      let html = `
+        <button class="cat-pill ${activeTab === 'ALL' ? 'active' : ''}" onclick="selectTab('ALL')">
+          SEMUA <span class="cat-count">${localFiles.length}</span>
+        </button>
+      `;
+
+      localFolders.forEach((folder) => {
+        const cnt = countByCat[folder.idKategori] || 0;
+        html += `
+          <button class="cat-pill ${activeTab === folder.idKategori ? 'active' : ''}" onclick="selectTab('${folder.idKategori}')">
+            ${escapeHtml(folder.nama)} <span class="cat-count">${cnt}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    let searchDebounce = null;
+    function handleSearchInput() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('searchClear').classList.toggle('show', val.length > 0);
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(renderFiles, 80);
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClear').classList.remove('show');
+      renderFiles();
+    }
+
+    function renderFiles() {
+      const container = document.getElementById('fileList');
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const newBadges = getNewBadgesMap();
+
+      const inTab = activeTab === 'ALL'
+        ? localFiles
+        : localFiles.filter((f) => f.idKategori === activeTab);
+
+      const filtered = inTab.filter((f) =>
+        f.name.toLowerCase().includes(keyword) ||
+        (f.folderName || '').toLowerCase().includes(keyword)
+      );
+
+      const totalBytes = inTab.reduce((sum, f) => sum + (f.size || 0), 0);
+      document.getElementById('statsText').textContent =
+        `${inTab.length} PDF offline (${formatSize(totalBytes)})`;
+
+      if (localFiles.length === 0) {
+        container.innerHTML = `
+          <div class="empty-clay">
+            <strong>Belum ada dokumen PDF tersimpan di HP.</strong><br>
+            Tekan <strong>Sync Semua</strong> di bawah saat ada sinyal untuk mengunduh semua dokumen.
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-clay">Tidak ditemukan file PDF${keyword ? ' untuk "' + escapeHtml(keyword) + '"' : ' pada kategori ini'}.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((f) => {
+        const isNew = Boolean(newBadges[f.cacheKey]);
+        return `
+          <div class="file-pill" onclick="openPdf('${f.cacheKey}')">
+            <div class="status-squircle ${isNew ? 'is-new' : ''}" title="${isNew ? 'Pembaruan Baru' : 'Siap Offline'}">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="file-body">
+              <div class="file-name">${escapeHtml(f.name)}</div>
+              <div class="file-meta">
+                ${isNew ? '<span class="new-badge">BARU</span>' : ''}
+                ${activeTab === 'ALL' ? `<span class="folder-mini-tag">${escapeHtml(f.folderName)}</span>` : ''}
+                <span>${formatSize(f.size)}</span>
+                <span>• Offline</span>
+              </div>
+            </div>
+            <div class="open-circle" title="Buka PDF">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. MESIN SINKRONISASI PARALEL + PROGRES BYTE AKURAT + ERROR RECOVERY
+    // =========================================================================
+    function openSyncSwalModal() {
+      if (!window.Swal) return;
+      syncModalOpen = true;
+      Swal.fire({
+        ...SWAL_3D_BASE,
+        title: 'Menyinkronkan Drive',
+        html: `
+          <div class="swal-glass-card">
+            <div id="swSyncStatus" style="font-size:0.8rem;font-weight:800;color:#0f172a;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              Memeriksa daftar file terbaru...
+            </div>
+            <div class="progress-track" style="height:12px;">
+              <div id="swSyncBar" class="progress-fill" style="width:4%;"></div>
+            </div>
+            <div class="swal-sync-metrics">
+              <div class="metric-pill">
+                <div class="metric-label">Terunduh</div>
+                <div id="swSyncBytes" class="metric-val">0 MB / 0 MB</div>
+              </div>
+              <div class="metric-pill">
+                <div class="metric-label">Progres File</div>
+                <div id="swSyncFiles" class="metric-val">0 / 0 file</div>
+              </div>
+              <div class="metric-pill">
+                <div class="metric-label">Kecepatan</div>
+                <div id="swSyncSpeed" class="metric-val">Menghitung...</div>
+              </div>
+              <div class="metric-pill">
+                <div class="metric-label">Estimasi Sisa</div>
+                <div id="swSyncEta" class="metric-val">Menghitung...</div>
+              </div>
+            </div>
+          </div>
+        `,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: true,
+        confirmButtonText: 'Sembunyikan ke Latar',
+        showCancelButton: true,
+        cancelButtonText: 'Batalkan',
+        customClass: {
+          ...SWAL_3D_BASE.customClass,
+          cancelButton: 'clay-swal-cancel clay-swal-danger'
+        }
+      }).then((result) => {
+        syncModalOpen = false;
+        if (result.dismiss === Swal.DismissReason.cancel && isSyncing && syncAbortController) {
+          syncAbortController.abort();
+        }
+      });
+
+      refreshSyncProgressUI();
+    }
+
+    function reopenSyncModal() {
+      if (isSyncing && !syncModalOpen) openSyncSwalModal();
+    }
+
+    function refreshSyncProgressUI() {
+      if (!syncTracker) return;
+      const t = syncTracker;
+
+      let activeBytes = 0;
+      t.inFlightBytes.forEach((b) => { activeBytes += b; });
+      const downloadedBytes = Math.min(t.totalBytes, t.completedBytes + activeBytes);
+
+      const pct = t.totalBytes > 0
+        ? Math.min(100, Math.round((downloadedBytes / t.totalBytes) * 100))
+        : (t.totalCount > 0 ? Math.round((t.doneCount / t.totalCount) * 100) : 5);
+
+      const elapsedSec = Math.max((Date.now() - t.startTime) / 1000, 0.25);
+      const speedBps = downloadedBytes / elapsedSec;
+      const remainingBytes = Math.max(0, t.totalBytes - downloadedBytes);
+      const etaSec = speedBps > 512 ? Math.ceil(remainingBytes / speedBps) : null;
+
+      const bytesText = `${formatSize(downloadedBytes)} / ${formatSize(t.totalBytes)}`;
+      const filesText = `${t.doneCount} / ${t.totalCount} file`;
+      const speedText = speedBps > 1024 ? formatSize(speedBps) + '/dtk' : 'Menyiapkan...';
+      const etaText   = etaSec !== null ? formatDuration(etaSec) : 'Menghitung...';
+
+      const pText = document.getElementById('progressText');
+      const pPct  = document.getElementById('progressPctText');
+      const pFill = document.getElementById('progressFill');
+      const pB    = document.getElementById('progressBytesText');
+      const pSp   = document.getElementById('progressSpeedText');
+      if (pText) pText.textContent = t.currentLabel;
+      if (pPct)  pPct.textContent = `${pct}%`;
+      if (pFill) pFill.style.width = `${pct}%`;
+      if (pB)    pB.textContent = `${bytesText} (${filesText})`;
+      if (pSp)   pSp.textContent = `${speedText} • Tap detail`;
+
+      if (syncModalOpen) {
+        const swStatus = document.getElementById('swSyncStatus');
+        const swBar    = document.getElementById('swSyncBar');
+        const swBytes  = document.getElementById('swSyncBytes');
+        const swFiles  = document.getElementById('swSyncFiles');
+        const swSpeed  = document.getElementById('swSyncSpeed');
+        const swEta    = document.getElementById('swSyncEta');
+
+        if (swStatus) swStatus.textContent = `${pct}% — ${t.currentLabel}`;
+        if (swBar)    swBar.style.width = `${pct}%`;
+        if (swBytes)  swBytes.textContent = bytesText;
+        if (swFiles)  swFiles.textContent = filesText;
+        if (swSpeed)  swSpeed.textContent = speedText;
+        if (swEta)    swEta.textContent = etaText;
+      }
+    }
+
+    async function downloadPdfWithAccurateProgress(item, signal, onByteProgress) {
+      let lastError = null;
+
+      for (let attempt = 1; attempt <= MAX_FILE_RETRIES + 1; attempt++) {
+        if (signal.aborted) throw new DOMException('Dibatalkan pengguna', 'AbortError');
+
+        const fileCtrl = new AbortController();
+        const timerId = setTimeout(() => fileCtrl.abort(), FILE_TIMEOUT_MS);
+        const onParentAbort = () => fileCtrl.abort();
+        signal.addEventListener('abort', onParentAbort, { once: true });
+
+        try {
+          const res = await fetch(`${API_URL}?action=download&id=${encodeURIComponent(item.fileId)}`, {
+            signal: fileCtrl.signal
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          let textPayload = '';
+          if (res.body && res.body.getReader) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let streamBytes = 0;
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              streamBytes += value.byteLength;
+              textPayload += decoder.decode(value, { stream: true });
+              const estimatedPdfBytes = Math.min(item.size || streamBytes, Math.round(streamBytes / 1.35));
+              onByteProgress(estimatedPdfBytes);
+            }
+            textPayload += decoder.decode();
+          } else {
+            textPayload = await res.text();
+            onByteProgress(item.size || 0);
+          }
+
+          clearTimeout(timerId);
+          signal.removeEventListener('abort', onParentAbort);
+
+          const dlJson = JSON.parse(textPayload);
+          if (!dlJson.ok) throw new Error(dlJson.error || 'Server gagal mengirim PDF');
+
+          onByteProgress(dlJson.size || item.size || 0);
+          return dlJson;
+        } catch (err) {
+          clearTimeout(timerId);
+          signal.removeEventListener('abort', onParentAbort);
+          lastError = err;
+
+          if (signal.aborted) throw err;
+          onByteProgress(0);
+
+          if (attempt <= MAX_FILE_RETRIES) {
+            await new Promise((r) => setTimeout(r, 900 * attempt));
+          }
+        }
+      }
+
+      if (lastError && lastError.name === 'AbortError') {
+        throw new Error('Waktu tunggu habis (sinyal terlalu lambat)');
+      }
+      throw lastError || new Error('Gagal mengunduh file');
+    }
+
+    async function syncDrive(scope, options = {}) {
+      const silent = Boolean(options.silent);
+
+      if (!navigator.onLine) {
+        if (!silent) {
+          swal3D({
+            icon: 'warning',
+            title: 'Sedang Mode Offline',
+            text: 'Tidak ada jaringan internet. Semua dokumen PDF yang sudah tersimpan tetap bisa dibuka kapan saja.'
+          });
+        }
+        return;
+      }
+      if (isSyncing) {
+        if (!silent) reopenSyncModal();
+        return;
+      }
+
+      isSyncing = true;
+      lastAutoCheckAt = Date.now();
+      syncAbortController = new AbortController();
+      updateAutoSyncPillUI();
+
+      const btnAll = document.getElementById('btnSyncAll');
+      const btnTab = document.getElementById('btnSyncTab');
+      const pBox   = document.getElementById('progressBox');
+      btnAll.disabled = true;
+      btnTab.disabled = true;
+
+      const targetId = (scope === 'ACTIVE' && activeTab !== 'ALL') ? activeTab : '';
+      const hadFilesBefore = localFiles.length > 0;
+
+      syncTracker = {
+        totalBytes: 0,
+        completedBytes: 0,
+        inFlightBytes: new Map(),
+        totalCount: 0,
+        doneCount: 0,
+        startTime: Date.now(),
+        currentLabel: 'Memeriksa pembaruan di Google Drive...'
+      };
+
+      if (!silent) {
+        pBox.classList.add('show');
+        openSyncSwalModal();
+      }
+
+      try {
+        const listCtrl = new AbortController();
+        const listTimer = setTimeout(() => listCtrl.abort(), 30000);
+        const onMainAbort = () => listCtrl.abort();
+        syncAbortController.signal.addEventListener('abort', onMainAbort, { once: true });
+
+        const url = `${API_URL}?action=listAll${targetId ? '&idKategori=' + encodeURIComponent(targetId) : ''}`;
+        const listRes = await fetch(url, { signal: listCtrl.signal });
+        clearTimeout(listTimer);
+        syncAbortController.signal.removeEventListener('abort', onMainAbort);
+
+        const json = await listRes.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal membaca daftar folder Drive.');
+
+        const remoteFolders = json.folders || [];
+        await dbReplaceFolders(remoteFolders);
+
+        const remoteFiles = json.files || [];
+        const existingFiles = await dbGetAll('pdf_meta');
+
+        const scopedLocal = targetId
+          ? existingFiles.filter((f) => f.idKategori === targetId)
+          : existingFiles;
+
+        const localMap = new Map(scopedLocal.map((f) => [f.cacheKey, f]));
+        const remoteKeySet = new Set(remoteFiles.map((f) => f.cacheKey));
+
+        let deleted = 0;
+        for (const lf of scopedLocal) {
+          if (!remoteKeySet.has(lf.cacheKey)) {
+            await dbDeletePdf(lf.cacheKey);
+            deleted++;
+          }
+        }
+
+        const toDownload = [];
+        const newlyAddedList = [];
+        const updatedList = [];
+
+        remoteFiles.forEach((rf) => {
+          const lf = localMap.get(rf.cacheKey);
+          if (!lf) {
+            toDownload.push(rf);
+            newlyAddedList.push(rf);
+          } else if (lf.updated !== rf.updated || lf.name !== rf.name || lf.folderName !== rf.folderName) {
+            toDownload.push(rf);
+            updatedList.push(rf);
+          }
+        });
+
+        syncTracker.totalCount = toDownload.length;
+        syncTracker.totalBytes = toDownload.reduce((sum, f) => sum + (f.size || 0), 0);
+        syncTracker.startTime = Date.now();
+
+        if (toDownload.length > 0) {
+          pBox.classList.add('show');
+          syncTracker.currentLabel = `Mengunduh ${toDownload.length} dokumen (${formatSize(syncTracker.totalBytes)})...`;
+          refreshSyncProgressUI();
+        }
+
+        let downloaded = 0;
+        const failedItems = [];
+        const succeededKeys = [];
+        let cursorIdx = 0;
+
+        async function runWorker() {
+          while (cursorIdx < toDownload.length) {
+            if (syncAbortController.signal.aborted) break;
+            const myIndex = cursorIdx++;
+            const item = toDownload[myIndex];
+            const itemSize = item.size || 0;
+
+            syncTracker.currentLabel = `[${item.folderName}] ${item.name}`;
+            syncTracker.inFlightBytes.set(item.cacheKey, 0);
+            refreshSyncProgressUI();
+
+            try {
+              const dlJson = await downloadPdfWithAccurateProgress(
+                item,
+                syncAbortController.signal,
+                (bytesNow) => {
+                  syncTracker.inFlightBytes.set(item.cacheKey, bytesNow);
+                  refreshSyncProgressUI();
+                }
+              );
+
+              const meta = {
+                cacheKey: item.cacheKey,
+                idKategori: item.idKategori,
+                folderId: item.folderId,
+                folderName: item.folderName,
+                fileId: item.fileId,
+                name: dlJson.name,
+                size: dlJson.size,
+                updated: dlJson.updated
+              };
+              const buffer = base64ToArrayBuffer(dlJson.data);
+              await dbSavePdf(meta, buffer);
+
+              downloaded++;
+              succeededKeys.push(item.cacheKey);
+            } catch (err) {
+              if (syncAbortController.signal.aborted) break;
+              failedItems.push({
+                name: item.name,
+                folderName: item.folderName,
+                reason: err.message || 'Koneksi terputus'
+              });
+            } finally {
+              syncTracker.inFlightBytes.delete(item.cacheKey);
+              syncTracker.completedBytes += itemSize;
+              syncTracker.doneCount++;
+              refreshSyncProgressUI();
+            }
+          }
+        }
+
+        if (toDownload.length > 0) {
+          const workerCount = Math.min(DOWNLOAD_CONCURRENCY, toDownload.length);
+          const workers = [];
+          for (let w = 0; w < workerCount; w++) workers.push(runWorker());
+          await Promise.all(workers);
+        }
+
+        const wasCancelled = syncAbortController.signal.aborted;
+
+        if (hadFilesBefore && succeededKeys.length > 0) {
+          markFilesAsNew(succeededKeys);
+        }
+
+        localStorage.setItem(LAST_SYNC_KEY, String(Date.now()));
+        updateLastSyncUI();
+        await loadLocalData();
+
+        if (!silent || downloaded > 0 || deleted > 0) {
+          const scopeLabel = targetId
+            ? (remoteFolders.find((f) => f.idKategori === targetId)?.nama || targetId)
+            : 'SEMUA FOLDER';
+          queueActivityLog(
+            silent ? 'AUTO_SYNC' : 'SINKRONISASI',
+            `${scopeLabel}: ${downloaded} diunduh, ${deleted} dihapus${failedItems.length ? ', ' + failedItems.length + ' gagal' : ''}`
+          );
+          await flushActivityLogs();
+        }
+
+        if (syncModalOpen && window.Swal) {
+          Swal.close();
+          syncModalOpen = false;
+        }
+
+        if (wasCancelled) {
+          await showSyncRecoveryModal({
+            scope,
+            title: 'Sinkronisasi Dijeda',
+            downloaded,
+            remaining: toDownload.length - downloaded,
+            failedItems: [],
+            errorMessage: 'Proses dihentikan di tengah jalan. Dokumen yang sudah terunduh aman tersimpan dan bisa dilanjutkan kapan saja.'
+          });
+        } else if (failedItems.length > 0) {
+          await showSyncRecoveryModal({
+            scope,
+            title: 'Sebagian File Gagal Diunduh',
+            downloaded,
+            remaining: failedItems.length,
+            failedItems
+          });
+        } else if (hadFilesBefore && (newlyAddedList.length > 0 || updatedList.length > 0)) {
+          const changedFiles = [...newlyAddedList, ...updatedList];
+          await showNewUpdatesSwal(newlyAddedList.length, updatedList.length, deleted, changedFiles);
+        } else if (!silent) {
+          if (downloaded > 0 || deleted > 0) {
+            await swal3D({
+              icon: 'success',
+              title: 'Sinkronisasi Selesai!',
+              html: `
+                <div class="swal-glass-card" style="text-align:center;">
+                  <strong>${downloaded} dokumen PDF</strong> berhasil disimpan ke memori HP (${formatSize(syncTracker.totalBytes)}).<br>
+                  <span style="font-size:0.78rem;color:#475569;">Semua file kini dapat dibuka cepat tanpa internet.</span>
+                </div>
+              `,
+              confirmButtonText: 'Siap Digunakan'
+            });
+          } else {
+            toast3D('success', 'Semua dokumen sudah versi terbaru!');
+          }
+        }
+      } catch (err) {
+        if (syncModalOpen && window.Swal) {
+          Swal.close();
+          syncModalOpen = false;
+        }
+        const isAbort = err && err.name === 'AbortError';
+        if (!silent || !isAbort) {
+          await showSyncRecoveryModal({
+            scope,
+            title: isAbort ? 'Koneksi Terlalu Lambat' : 'Sinkronisasi Terputus',
+            downloaded: syncTracker ? syncTracker.doneCount : 0,
+            remaining: syncTracker ? Math.max(0, syncTracker.totalCount - syncTracker.doneCount) : 0,
+            failedItems: [],
+            errorMessage: isAbort
+              ? 'Server Google Drive belum merespons dalam batas waktu. Periksa kekuatan sinyal lalu lanjutkan.'
+              : (err.message || 'Gagal menghubungi server Google Drive.')
+          });
+        }
+      } finally {
+        isSyncing = false;
+        syncAbortController = null;
+        btnAll.disabled = false;
+        btnTab.disabled = false;
+        updateAutoSyncPillUI();
+        setTimeout(() => pBox.classList.remove('show'), 700);
+      }
+    }
+
+    async function showNewUpdatesSwal(newCount, updCount, delCount, changedFiles) {
+      const previewItems = changedFiles.slice(0, 8).map((f) => `
+        <div class="swal-list-item">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(f.name)}</span>
+          <span class="folder-mini-tag" style="flex-shrink:0;">${escapeHtml(f.folderName)}</span>
+        </div>
+      `).join('');
+
+      const moreNote = changedFiles.length > 8
+        ? `<div style="font-size:0.74rem;color:#475569;text-align:center;margin-top:6px;">+ ${changedFiles.length - 8} dokumen lainnya...</div>`
+        : '';
+
+      await swal3D({
+        icon: 'info',
+        title: 'Pembaruan Dokumen Baru!',
+        html: `
+          <div class="swal-glass-card">
+            <div style="font-size:0.8rem;font-weight:700;color:#0f172a;">
+              Admin baru saja memperbarui dokumen:
+              ${newCount > 0 ? `<span style="color:#16a34a;">+${newCount} Baru</span>` : ''}
+              ${updCount > 0 ? `<span style="color:#2563eb;margin-left:4px;">${updCount} Diperbarui</span>` : ''}
+              ${delCount > 0 ? `<span style="color:#dc2626;margin-left:4px;">${delCount} Dihapus</span>` : ''}
+            </div>
+            <div class="swal-list-scroll">${previewItems}</div>
+            ${moreNote}
+          </div>
+          <div style="font-size:0.74rem;color:#475569;margin-top:8px;">
+            Semua file baru otomatis ditandai lencana <strong>BARU</strong> &amp; siap dibuka offline.
+          </div>
+        `,
+        confirmButtonText: 'Lihat Dokumen'
+      });
+    }
+
+    async function showSyncRecoveryModal({ scope, title, downloaded, remaining, failedItems, errorMessage }) {
+      const failedHtml = failedItems.length > 0 ? `
+        <div class="swal-list-scroll">
+          ${failedItems.slice(0, 6).map((fi) => `
+            <div class="swal-list-item">
+              <div style="min-width:0;">
+                <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(fi.name)}</div>
+                <div style="font-size:0.68rem;color:#dc2626;font-weight:600;">${escapeHtml(fi.reason)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const res = await swal3D({
+        icon: 'warning',
+        title: title,
+        html: `
+          <div class="swal-glass-card">
+            ${errorMessage ? `<div style="font-size:0.8rem;font-weight:700;color:#b91c1c;margin-bottom:8px;">${escapeHtml(errorMessage)}</div>` : ''}
+            <div style="font-size:0.78rem;font-weight:700;color:#0f172a;">
+              Berhasil tersimpan: <span style="color:#16a34a;">${downloaded} file</span>
+              ${remaining > 0 ? ` • Belum terunduh: <span style="color:#dc2626;">${remaining} file</span>` : ''}
+            </div>
+            ${failedHtml}
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(100,116,139,0.2);">
+              <strong style="font-size:0.76rem;">Bantuan Mengatasi Gagal Sync:</strong>
+              <ul class="swal-step-list" style="font-size:0.74rem;">
+                <li>File yang sudah berhasil <strong>tidak perlu diunduh ulang</strong>. Klik <strong>Lanjutkan (Resume)</strong> untuk meneruskan sisa file saja.</li>
+                <li>Pastikan sinyal Wi-Fi/seluler stabil &amp; layar HP tidak terkunci saat unduhan besar.</li>
+                <li>Jika file tetap gagal, pastikan ukuran PDF di Drive &lt; 30 MB dan izin folder sudah dibagikan.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Lanjutkan (Resume)',
+        cancelButtonText: 'Pakai Data Offline Dulu'
+      });
+
+      if (res.isConfirmed) {
+        syncDrive(scope || 'ALL', { silent: false });
+      }
+    }
+
+    // =========================================================================
+    // 10. PANEL ADMINISTRATOR: KELOLA LINK DRIVE
+    // =========================================================================
+    async function openAdminModal() {
+      if (!navigator.onLine) {
+        return swal3D({
+          icon: 'warning',
+          title: 'Butuh Koneksi Internet',
+          text: 'Penambahan atau perubahan link Google Drive memerlukan koneksi internet.'
+        });
+      }
+      document.getElementById('adminModal').classList.add('open');
+      resetFolderForm();
+      await loadAdminFolders();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+
+    async function loadAdminFolders() {
+      const container = document.getElementById('adminFolderList');
+      container.innerHTML = '<div class="empty-clay">Memuat daftar folder dari Spreadsheet...</div>';
+
+      try {
+        const res = await apiPost({
+          action: 'getAdminFolders',
+          nik: currentSession.user.nik,
+          password: currentSession.password
+        });
+        if (!res.ok) throw new Error(res.error);
+
+        adminFoldersCache = res.folders || [];
+        if (adminFoldersCache.length === 0) {
+          container.innerHTML = '<div class="empty-clay">Belum ada folder terdaftar.</div>';
+          return;
+        }
+
+        container.innerHTML = adminFoldersCache.map((f) => `
+          <div class="fm-card">
+            <div style="min-width:0;">
+              <div class="fm-name">
+                ${escapeHtml(f.nama)}
+                ${f.status !== 'AKTIF' ? '<span style="color:#f25c66;font-size:0.7rem;">(NONAKTIF)</span>' : ''}
+              </div>
+              <div class="fm-id">ID: ${escapeHtml(f.folderId)}</div>
+            </div>
+            <div class="fm-actions">
+              <button class="clay-pill clay-pill-blue fm-btn" onclick="startEditFolderById('${f.idKategori}')">Edit</button>
+              <button class="clay-pill clay-pill-coral fm-btn" onclick="deleteAdminFolder('${f.idKategori}')">Hapus</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="empty-clay" style="color:#dc2626;">Gagal memuat: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function startEditFolderById(idKategori) {
+      const f = adminFoldersCache.find((x) => x.idKategori === idKategori);
+      if (!f) return;
+      document.getElementById('formModeTitle').textContent = 'Edit Folder: ' + f.nama;
+      document.getElementById('editIdKategori').value = f.idKategori;
+      document.getElementById('folderNamaInput').value = f.nama;
+      document.getElementById('folderLinkInput').value = f.link;
+      document.getElementById('folderStatusInput').value = f.status;
+      document.getElementById('statusGroup').classList.remove('hidden');
+      document.getElementById('btnSaveFolder').textContent = 'Simpan Perubahan';
+    }
+
+    function resetFolderForm() {
+      document.getElementById('formModeTitle').textContent = 'Tambah Link Folder Baru';
+      document.getElementById('editIdKategori').value = '';
+      document.getElementById('folderNamaInput').value = '';
+      document.getElementById('folderLinkInput').value = '';
+      document.getElementById('folderStatusInput').value = 'AKTIF';
+      document.getElementById('statusGroup').classList.add('hidden');
+      document.getElementById('btnSaveFolder').textContent = 'Simpan';
+    }
+
+    async function saveAdminFolder(e) {
+      e.preventDefault();
+      const idKategori = document.getElementById('editIdKategori').value;
+      const nama = document.getElementById('folderNamaInput').value.trim();
+      const link = document.getElementById('folderLinkInput').value.trim();
+      const status = document.getElementById('folderStatusInput').value;
+
+      showLoading3D('Menyimpan Link Drive', 'Memvalidasi akses folder & menulis ke Spreadsheet...');
+
+      try {
+        const res = await apiPost({
+          action: idKategori ? 'updateFolder' : 'addFolder',
+          nik: currentSession.user.nik,
+          password: currentSession.password,
+          idKategori, nama, link, status
+        });
+        if (window.Swal) Swal.close();
+        if (!res.ok) throw new Error(res.error);
+
+        const activeOnly = (res.folders || []).filter((f) => f.status === 'AKTIF');
+        await dbReplaceFolders(activeOnly);
+        await loadLocalData();
+        resetFolderForm();
+        await loadAdminFolders();
+
+        toast3D('success', idKategori ? 'Folder diperbarui! Auto-Sync berjalan...' : 'Folder ditambahkan! Auto-Sync berjalan...');
+        triggerAutoSync('admin_update', true);
+      } catch (err) {
+        if (window.Swal) Swal.close();
+        swal3D({ icon: 'error', title: 'Gagal Menyimpan Folder', text: err.message });
+      }
+    }
+
+    async function deleteAdminFolder(idKategori) {
+      const target = adminFoldersCache.find((x) => x.idKategori === idKategori);
+      const nama = target ? target.nama : idKategori;
+
+      const confirmRes = await swal3D({
+        icon: 'warning',
+        title: 'Hapus Folder dari Aplikasi?',
+        text: `Kategori "${nama}" akan dihapus dari menu aplikasi. File asli di Google Drive Anda tetap aman.`,
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        customClass: { confirmButton: 'clay-swal-confirm clay-swal-danger' }
+      });
+      if (!confirmRes.isConfirmed) return;
+
+      showLoading3D('Menghapus Kategori', 'Memperbarui daftar folder di Spreadsheet...');
+      try {
+        const res = await apiPost({
+          action: 'deleteFolder',
+          nik: currentSession.user.nik,
+          password: currentSession.password,
+          idKategori
+        });
+        if (window.Swal) Swal.close();
+        if (!res.ok) throw new Error(res.error);
+
+        const activeOnly = (res.folders || []).filter((f) => f.status === 'AKTIF');
+        await dbReplaceFolders(activeOnly);
+        await loadLocalData();
+        await loadAdminFolders();
+        toast3D('success', 'Folder berhasil dihapus.');
+        triggerAutoSync('admin_delete', true);
+      } catch (err) {
+        if (window.Swal) Swal.close();
+        swal3D({ icon: 'error', title: 'Gagal Menghapus', text: err.message });
+      }
+    }
+
+    // =========================================================================
+    // 11. PDF VIEWER OFFLINE CEPAT (LAZY RENDER INTERSECTION OBSERVER)
+    // =========================================================================
+    let activePdfDoc = null;
+    let currentZoom = 1.0;
+    let pageObserver = null;
+
+    async function openPdf(cacheKey) {
+      const modal = document.getElementById('viewerModal');
+      const body = document.getElementById('viewerBody');
+      const title = document.getElementById('viewerTitle');
+
+      modal.classList.add('open');
+      body.innerHTML = '<div class="viewer-msg">Membuka PDF dari memori HP...</div>';
+      document.getElementById('pageCountLabel').textContent = '';
+      currentZoom = 1.0;
+
+      try {
+        const [meta, blobRec] = await Promise.all([
+          dbGet('pdf_meta', cacheKey),
+          dbGet('pdf_blobs', cacheKey)
+        ]);
+
+        if (!meta || !blobRec || !blobRec.buffer) {
+          closeViewer();
+          const r = await swal3D({
+            icon: 'warning',
+            title: 'File Belum Tersimpan Lokal',
+            text: 'Dokumen ini belum lengkap di memori HP. Lakukan sinkronisasi sekarang?',
+            showCancelButton: true,
+            confirmButtonText: 'Sync Sekarang',
+            cancelButtonText: 'Tutup'
+          });
+          if (r.isConfirmed) syncDrive('ALL', { silent: false });
+          return;
+        }
+
+        title.textContent = meta.name;
+        clearFileNewBadge(cacheKey);
+        queueActivityLog('BUKA_PDF', `[${meta.folderName}] ${meta.name}`);
+
+        const copy = new Uint8Array(blobRec.buffer.slice(0));
+        activePdfDoc = await pdfjsLib.getDocument({ data: copy }).promise;
+        document.getElementById('pageCountLabel').textContent = `${activePdfDoc.numPages} Hal`;
+
+        await setupLazyPdfPages();
+      } catch (err) {
+        body.innerHTML = `<div class="viewer-msg">Gagal membuka PDF: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function setupLazyPdfPages() {
+      if (!activePdfDoc) return;
+      if (pageObserver) {
+        pageObserver.disconnect();
+        pageObserver = null;
+      }
+
+      const body = document.getElementById('viewerBody');
+      body.innerHTML = '';
+      document.getElementById('zoomLabel').textContent = Math.round(currentZoom * 100) + '%';
+
+      const containerWidth = Math.max(body.clientWidth - 28, 280);
+      const firstPage = await activePdfDoc.getPage(1);
+      const baseVp = firstPage.getViewport({ scale: 1 });
+      const fitScale = containerWidth / baseVp.width;
+      const defaultW = Math.floor(baseVp.width * fitScale * currentZoom);
+      const defaultH = Math.floor(baseVp.height * fitScale * currentZoom);
+
+      const slots = [];
+      for (let p = 1; p <= activePdfDoc.numPages; p++) {
+        const slot = document.createElement('div');
+        slot.className = 'pdf-page-slot';
+        slot.dataset.page = String(p);
+        slot.style.width = defaultW + 'px';
+        slot.style.height = defaultH + 'px';
+        slot.textContent = `Memuat Halaman ${p}...`;
+        body.appendChild(slot);
+        slots.push(slot);
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      async function renderSingleSlot(slot) {
+        if (slot.dataset.rendered === '1' || !activePdfDoc) return;
+        slot.dataset.rendered = '1';
+        const pageNum = Number(slot.dataset.page);
+
+        try {
+          const page = await activePdfDoc.getPage(pageNum);
+          const vp1 = page.getViewport({ scale: 1 });
+          const scale = (containerWidth / vp1.width) * currentZoom;
+          const vp = page.getViewport({ scale });
+
+          const canvas = document.createElement('canvas');
+          canvas.className = 'pdf-canvas';
+          canvas.width = Math.floor(vp.width * dpr);
+          canvas.height = Math.floor(vp.height * dpr);
+          canvas.style.width = Math.floor(vp.width) + 'px';
+          canvas.style.height = Math.floor(vp.height) + 'px';
+
+          slot.style.width = Math.floor(vp.width) + 'px';
+          slot.style.height = Math.floor(vp.height) + 'px';
+          slot.textContent = '';
+          slot.appendChild(canvas);
+
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        } catch (e) {
+          slot.dataset.rendered = '0';
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        pageObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              renderSingleSlot(entry.target);
+              pageObserver.unobserve(entry.target);
+            }
+          });
+        }, { root: body, rootMargin: '350px 0px' });
+
+        slots.forEach((s) => pageObserver.observe(s));
+      } else {
+        for (const s of slots) await renderSingleSlot(s);
+      }
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(Math.max(currentZoom + delta, 0.5), 3.0);
+      setupLazyPdfPages();
+    }
+
+    function resetZoom() {
+      currentZoom = 1.0;
+      setupLazyPdfPages();
+    }
+
+    function closeViewer() {
+      if (pageObserver) {
+        pageObserver.disconnect();
+        pageObserver = null;
+      }
+      document.getElementById('viewerModal').classList.remove('open');
+      document.getElementById('viewerBody').innerHTML = '';
+      if (activePdfDoc) {
+        activePdfDoc.destroy();
+        activePdfDoc = null;
+      }
+    }
+
+    // =========================================================================
+    // 12. UTILITAS, EVENT JARINGAN, & BOOTSTRAP PWA
+    // =========================================================================
+    function updateNetworkUI() {
+      const dot = document.getElementById('netDot');
+      const txt = document.getElementById('netText');
+      if (!dot || !txt) return;
+
+      if (navigator.onLine) {
+        dot.className = 'dot dot-online';
+        txt.textContent = 'Online';
+      } else {
+        dot.className = 'dot dot-offline';
+        txt.textContent = 'Offline';
+      }
+    }
+
+    function updateLastSyncUI() {
+      const ts = localStorage.getItem(LAST_SYNC_KEY);
+      const el = document.getElementById('lastSyncText');
+      if (ts && el) {
+        const d = new Date(Number(ts));
+        el.textContent = 'Sync: ' + d.toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+      }
+    }
+
+    function formatSize(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024) return Math.round(bytes) + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function formatDuration(sec) {
+      if (sec < 60) return `${sec} dtk`;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m} mnt ${s} dtk`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    window.addEventListener('online', () => {
+      updateNetworkUI();
+      flushActivityLogs();
+      toast3D('info', 'Jaringan terhubung — mengecek pembaruan dokumen...');
+      triggerAutoSync('reconnect', true);
+    });
+
+    window.addEventListener('offline', () => {
+      updateNetworkUI();
+      toast3D('warning', 'Mode Offline — seluruh PDF tersimpan tetap bisa dibuka.');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.onLine) {
+        flushActivityLogs();
+        triggerAutoSync('foreground', false);
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => console.error('SW:', err));
+      });
+    }
+
+    (function boot() {
+      updateInstallUI();
+      const saved = localStorage.getItem(SESSION_KEY);
+      if (saved) {
+        try {
+          currentSession = JSON.parse(saved);
+          if (currentSession && currentSession.user) {
+            enterApp(false);
+            return;
+          }
+        } catch (e) {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

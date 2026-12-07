@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saku-fabrikasi-pwa-v14';
+const CACHE_NAME = 'saku-fabrikasi-pwa-v15';
 
 const CORE_ASSETS = [
   './',

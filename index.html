@@ -3846,7 +3846,32 @@ async function setupLazyPdfPages(scrollRatio) {
       });
     }
 
-    (function boot() {
+// =========================================================================
+    // KUNCI PENYIMPANAN PERMANEN (PERSISTENT STORAGE API)
+    // Melarang Chrome/Safari menghapus otomatis Cache & PDF Offline di HP
+    // =========================================================================
+    let isStoragePersisted = false;
+
+    async function enablePersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          const already = await navigator.storage.persisted();
+          if (already) {
+            isStoragePersisted = true;
+            return true;
+          }
+          const granted = await navigator.storage.persist();
+          isStoragePersisted = Boolean(granted);
+          return isStoragePersisted;
+        }
+      } catch (e) {
+        console.warn('Persistent storage:', e);
+      }
+      return false;
+    }
+      
+(function boot() {
+      enablePersistentStorage();
       applyTheme(localStorage.getItem(THEME_KEY) || 'light');
       updateInstallUI();
 
